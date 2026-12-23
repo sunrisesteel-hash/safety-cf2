@@ -1,7 +1,11 @@
 name = "safety-cf2-api"
-main = "api/index.js"
+main = "src/worker.js"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 [vars]
 TIDB_PORT = "4000"
