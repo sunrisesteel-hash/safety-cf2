@@ -247,7 +247,11 @@ export default {
 
       return jsonResponse({ success: false, error: 'Endpoint tidak ditemukan.' }, 404, corsHeaders);
     } catch (err) {
-      return jsonResponse({ success: false, error: err.message || String(err) }, 500, corsHeaders);
+      const msg = err.message || String(err);
+      const hint = msg.toLowerCase().includes('forbidden')
+        ? ' (Cek kembali TIDB_HOST, TIDB_USER, TIDB_PASSWORD di Cloudflare Variables & izinkan 0.0.0.0/0 di TiDB Cloud)'
+        : '';
+      return jsonResponse({ success: false, error: msg + hint }, 500, corsHeaders);
     }
   }
 };
