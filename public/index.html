@@ -127,8 +127,7 @@
       <nav id="topNavIcons" class="hidden lg:flex items-center gap-1 glass rounded-full px-3 py-1.5"></nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="showToast('Sinkronisasi data terbaru dari TiDB Cloud...')" title="Refresh Data"
-          onclick="loadFromDatabase()"
+        <button onclick="loadFromDatabase(); showToast('Sinkronisasi data terbaru dari TiDB Cloud...')" title="Refresh Data"
           class="w-10 h-10 rounded-full glass flex items-center justify-center hover:border-gold transition">
           <i data-lucide="refresh-cw" class="w-4 h-4 text-gold"></i>
         </button>
@@ -292,7 +291,7 @@
       el.textContent = msg;
       el.className = `fixed top-5 right-5 z-50 glass rounded-2xl px-4 py-3 text-xs shadow-2xl border ${isErr ? 'text-rose-300 border-rose-500/50' : 'text-gold border-gold/40'}`;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3200);
+      setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function fmtDate(val) {
@@ -484,7 +483,7 @@
     }
 
     // =========================================================================
-    // RENDER TABEL & RINGKASAN STOK REAL APD
+    // RENDER TABEL & RINGKASAN STOK REAL APD (ANTI MINUS)
     // =========================================================================
     function renderSimpleTable(headers, rows) {
       if (!rows.length) {
@@ -525,7 +524,17 @@
         if (isRusak) item.rusak += isPinjam ? -jml : jml;
         else item.baik += isPinjam ? -jml : jml;
       });
-      return Object.values(map);
+      // Cegah nilai tampil minus
+      return Object.values(map).map(it => ({
+        nama: it.nama,
+        baik: Math.max(0, it.baik),
+        rusak: Math.max(0, it.rusak)
+      }));
+    }
+
+    function getApdItemStock(namaBarang) {
+      const all = calcApdRealStock();
+      return all.find(it => it.nama === namaBarang) || { nama: namaBarang, baik: 0, rusak: 0 };
     }
 
     function renderApdRealStockCard() {
@@ -675,7 +684,7 @@
     }
 
     // =========================================================================
-    // AKSI SIMPAN KE TIDB CLOUD
+    // AKSI SIMPAN KE TIDB CLOUD + VALIDASI STOK ANTI-MINUS
     // =========================================================================
     async function addMasterApd() {
       const nama = prompt('Masukkan nama barang APD baru:');
@@ -714,18 +723,55 @@
 
     async function saveApdReq(e) {
       e.preventDefault();
-      const payload = {
-        tanggal: document.getElementById('reqTgl').value,
-        nama_peminjam: document.getElementById('reqPeminjam').value.trim(),
-        nama_barang: document.getElementById('reqNama').value,
-        jumlah: Number(document.getElementById('reqJml').value),
-        aksi: document.getElementById('reqAksi').value,
-        kondisi: document.getElementById('reqKondisi').value
-      };
+      const tanggal = document.getElementById('reqTgl').value;
+      const nama_peminjam = document.getElementById('reqPeminjam').value.trim();
+      const nama_barang = document.getElementById('reqNama').value;
+      const jumlah = Number(document.getElementById('reqJml').value);
+      const aksi = document.getElementById('reqAksi').value;
+      let kondisi = document.getElementById('reqKondisi').value;
+
+      if (aksi === 'Peminjaman') {
+        const stok = getApdItemStock(nama_barang);
+
+        if (kondisi === 'Baik') {
+          if (stok.baik <= 0 || stok.baik < jumlah) {
+            if (stok.rusak >= jumlah && stok.rusak > 0) {
+              const ambilRusak = confirm(
+                `Stok Baik untuk "${nama_barang}" kosong/tidak mencukupi (tersisa ${stok.baik}).\n\n` +
+                `Tersedia ${stok.rusak} unit pada Stok Rusak.\n` +
+                `Apakah Anda ingin mengambil dari Stok Rusak?\n\n` +
+                `• Klik OK untuk mengambil dari Stok Rusak (akan mengurangi Stok Rusak).\n` +
+                `• Klik Cancel untuk membatalkan transaksi.`
+              );
+              if (!ambilRusak) {
+                showToast('Transaksi dibatalkan karena Stok Baik kosong/kurang.', true);
+                return false;
+              }
+              kondisi = 'Rusak';
+            } else {
+              alert(`Stok "${nama_barang}" kosong / tidak mencukupi (Baik: ${stok.baik}, Rusak: ${stok.rusak}). Transaksi tidak dapat diproses.`);
+              showToast('Stok kosong! Transaksi tidak dapat diproses.', true);
+              return false;
+            }
+          }
+        } else if (kondisi === 'Rusak') {
+          if (stok.rusak <= 0 || stok.rusak < jumlah) {
+            alert(`Stok Rusak untuk "${nama_barang}" kosong / tidak mencukupi (tersisa ${stok.rusak}). Transaksi tidak dapat diproses.`);
+            showToast('Stok Rusak kosong! Transaksi tidak dapat diproses.', true);
+            return false;
+          }
+        }
+      }
+
+      const payload = { tanggal, nama_peminjam, nama_barang, jumlah, aksi, kondisi };
       try {
         await apiFetch('/table/apd_request', { method: 'POST', body: JSON.stringify(payload) });
         STATE.apdRequest.unshift(payload);
-        showToast('Transaksi APD Request tersimpan di TiDB Cloud!');
+        showToast(
+          aksi === 'Peminjaman' && kondisi === 'Rusak'
+            ? `Berhasil! ${jumlah} unit diambil dari Stok Rusak.`
+            : 'Transaksi APD Request tersimpan di TiDB Cloud!'
+        );
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menyimpan: ' + err.message, true);
