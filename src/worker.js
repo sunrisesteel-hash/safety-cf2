@@ -49,13 +49,21 @@ async function sha256(str) {
 }
 
 function getDb(env) {
-  const dbName = env.TIDB_DATABASE || 'hse-safety-db';
-  return connect({
-    host: env.TIDB_HOST,
-    username: env.TIDB_USER,
-    password: env.TIDB_PASSWORD,
-    database: dbName
-  });
+  const directUrl = (env.TIDB_DATABASE_URL || env.TIDB_URL || '').trim();
+  if (directUrl !== '') {
+    return connect({ url: directUrl });
+  }
+  const dbName = (env.TIDB_DATABASE || 'hse-safety-db').trim();
+  const host = (env.TIDB_HOST || '').trim();
+  const user = (env.TIDB_USER || '').trim();
+  const password = (env.TIDB_PASSWORD || '').trim();
+
+  if (!host || !user || !password) {
+    throw new Error('Isi TIDB_DATABASE_URL (atau kombinasi TIDB_HOST, TIDB_USER, TIDB_PASSWORD) di Cloudflare Variables.');
+  }
+
+  const url = `mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}/${encodeURIComponent(dbName)}`;
+  return connect({ url });
 }
 
 async function callGasBridge(env, payload) {
