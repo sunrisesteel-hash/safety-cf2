@@ -1,0 +1,15 @@
+{
+"name": "hse-safety-pro-api",
+"version": "1.0.0",
+"description": "Backend API Serverless Node.js + Express untuk Aplikasi HSE Safety Pro (TiDB Cloud + Google Drive Bridge)",
+"main": "api/index.js",
+"scripts": {
+"start": "node api/index.js"
+},
+"dependencies": {
+"cors": "^2.8.5",
+"dotenv": "^16.4.5",
+"express": "^4.19.2",
+"mysql2": "^3.10.2"
+}
+}
