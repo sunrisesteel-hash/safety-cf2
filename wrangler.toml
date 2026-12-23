@@ -1,4 +1,4 @@
-name = "safety-cf2-api"
+name = "safety-cf2"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
