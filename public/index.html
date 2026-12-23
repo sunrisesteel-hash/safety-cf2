@@ -32,9 +32,8 @@
     }
     .bg-hero {
       background:
-        radial-gradient(circle at 20% 20%, rgba(216, 183, 116, 0.16), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.14), transparent 45%),
-        linear-gradient(135deg, #090B0E 0%, #11161F 50%, #0B0D10 100%);
+        linear-gradient(135deg, rgba(9, 11, 14, 0.84) 0%, rgba(17, 22, 31, 0.78) 50%, rgba(11, 13, 16, 0.90) 100%),
+        url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
     }
     .glass-panel {
       background: rgba(255, 255, 255, 0.06);
@@ -221,31 +220,33 @@
     // KONFIGURASI BACKEND (Cloudflare Worker / Pages)
     // =========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalfath2026'; // Samakan dengan APP_API_KEY di Cloudflare Variables
+    const API_KEY = 'rahasia12345'; // Samakan dengan APP_API_KEY di Cloudflare Variables
 
     const MODULES = [
-      { id: 'apd', title: 'APD', icon: 'hard-hat', desc: 'Stock, Request & Report APD', subs: ['APD Stock', 'APD Request', 'APD List'], color: 'from-emerald-500/20 to-teal-500/5' },
-      { id: 'apar', title: 'APAR', icon: 'flame', desc: 'Stock, Installed, Check & Use', subs: ['APAR Stock', 'APAR Installed', 'APAR Check', 'APAR Use'], color: 'from-amber-500/20 to-orange-500/5' },
-      { id: 'p3k', title: 'P3K', icon: 'briefcase-medical', desc: 'Stock, Box & Penggunaan P3K', subs: ['P3K Stock', 'P3K Box', 'P3K Use'], color: 'from-sky-500/20 to-blue-500/5' },
-      { id: 'permit', title: 'Safety Permit', icon: 'file-check-2', desc: 'Izin Kerja & Export Laporan', subs: ['Input Permit', 'Riwayat & Export'], color: 'from-indigo-500/20 to-purple-500/5' },
-      { id: 'accident', title: 'Accident', icon: 'alert-triangle', desc: 'Laporan Insiden (Maks 3 Foto)', subs: ['Input Accident', 'Riwayat'], color: 'from-rose-500/20 to-red-500/5' },
-      { id: 'training', title: 'Training', icon: 'graduation-cap', desc: 'Pelatihan K3 (Maks 4 Foto)', subs: ['Input Training', 'Riwayat'], color: 'from-cyan-500/20 to-blue-500/5' },
-      { id: 'reminder', title: 'Reminder', icon: 'calendar-clock', desc: 'Kalender, Pop-up & Email H-30..H-1', subs: ['Kalender', 'Tambah Reminder'], color: 'from-[#D8B774]/25 to-amber-500/5' }
+      { id: 'apd', title: 'APD', icon: 'hard-hat', desc: 'Stock, Request & Report APD', subs: ['APD Stock', 'APD Request', 'APD List'], img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80' },
+      { id: 'apar', title: 'APAR', icon: 'flame', desc: 'Stock, Installed, Check & Use', subs: ['APAR Stock', 'APAR Installed', 'APAR Check', 'APAR Use'], img: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p3k', title: 'P3K', icon: 'briefcase-medical', desc: 'Stock, Box & Penggunaan P3K', subs: ['P3K Stock', 'P3K Box', 'P3K Use'], img: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80' },
+      { id: 'permit', title: 'Safety Permit', icon: 'file-check-2', desc: 'Izin Kerja & Export Laporan', subs: ['Input Permit', 'Riwayat & Export'], img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80' },
+      { id: 'accident', title: 'Accident', icon: 'alert-triangle', desc: 'Laporan Insiden (Maks 3 Foto)', subs: ['Input Accident', 'Riwayat'], img: 'https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=800&q=80' },
+      { id: 'training', title: 'Training', icon: 'graduation-cap', desc: 'Pelatihan K3 (Maks 4 Foto)', subs: ['Input Training', 'Riwayat'], img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80' },
+      { id: 'reminder', title: 'Reminder', icon: 'calendar-clock', desc: 'Kalender, Pop-up & Email H-30..H-1', subs: ['Kalender', 'Tambah Reminder'], img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80' }
     ];
 
     function renderModules(list = MODULES) {
       const grid = document.getElementById('moduleGrid');
       grid.innerHTML = list.map(m => `
-        <button onclick="selectModule('${m.id}')" class="glass-card text-left rounded-2xl p-5 bg-gradient-to-br ${m.color} flex flex-col justify-between h-full">
-          <div class="flex items-start justify-between mb-4">
-            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#D8B774]">
+        <button onclick="selectModule('${m.id}')" class="glass-card group relative overflow-hidden text-left rounded-2xl p-5 flex flex-col justify-between h-48">
+          <img src="${m.img}" alt="${m.title}" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/70 to-[#0B0D10]/30"></div>
+          <div class="relative z-10 flex items-start justify-between w-full mb-4">
+            <div class="w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-[#D8B774]">
               <i data-lucide="${m.icon}" class="w-5 h-5"></i>
             </div>
-            <span class="text-[10px] uppercase tracking-widest text-gray-400 bg-black/30 px-2.5 py-1 rounded-full">${m.subs.length} menu</span>
+            <span class="text-[10px] uppercase tracking-widest text-gray-200 bg-black/50 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full">${m.subs.length} menu</span>
           </div>
-          <div>
-            <h3 class="font-serif-display text-xl text-white">${m.title}</h3>
-            <p class="text-xs text-gray-300 mt-1">${m.desc}</p>
+          <div class="relative z-10">
+            <h3 class="font-serif-display text-xl text-white drop-shadow">${m.title}</h3>
+            <p class="text-xs text-gray-200 mt-1 drop-shadow">${m.desc}</p>
           </div>
         </button>
       `).join('');
