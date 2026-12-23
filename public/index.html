@@ -690,6 +690,64 @@
             STATE.aparStock.map(r => [r.kode_apar, r.jenis, r.isi, r.berat, r.kondisi, r.keterangan, r.update_by || '-'])
           )}
         `;
+      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Installed') {
+        c.innerHTML = `
+          <form onsubmit="return saveAparInstalled(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="instTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="instKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="instLokasi" type="text" placeholder="Lokasi / Area Pemasangan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="instKondisi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="Baik">Baik</option>
+              <option value="Perlu Isi Ulang">Perlu Isi Ulang</option>
+              <option value="Rusak">Rusak</option>
+            </select>
+            <input id="instKet" type="text" placeholder="Keterangan tambahan (opsional)" class="md:col-span-2 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data APAR Terpasang</button>
+          </form>
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Kondisi', 'Keterangan', 'Update By'],
+            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.lokasi, r.kondisi || '-', r.keterangan || '-', r.update_by || '-'])
+          )}
+        `;
+      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
+        c.innerHTML = `
+          <form onsubmit="return saveAparCheck(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="chkTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="chkKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="chkTekanan" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="Hijau (Normal)">Tekanan: Hijau (Normal)</option>
+              <option value="Kuning (Rendah)">Tekanan: Kuning (Rendah)</option>
+              <option value="Merah (Kosong)">Tekanan: Merah (Kosong)</option>
+            </select>
+            <select id="chkSegel" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="Baik">Segel/Pin: Baik</option>
+              <option value="Rusak / Hilang">Segel/Pin: Rusak / Hilang</option>
+            </select>
+            <select id="chkKondisi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="Baik">Hasil: Baik</option>
+              <option value="Perlu Perbaikan">Hasil: Perlu Perbaikan</option>
+              <option value="Rusak">Hasil: Rusak</option>
+            </select>
+            <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Hasil Inspeksi APAR</button>
+          </form>
+          ${renderSimpleTable(['Tanggal Cek', 'Kode APAR', 'Tekanan', 'Segel/Pin', 'Hasil', 'Catatan', 'Inspector'],
+            STATE.aparCheck.map(r => [fmtDate(r.tanggal_cek), r.kode_apar, r.tekanan || '-', r.segel || '-', r.kondisi || '-', r.catatan || '-', r.inspector || '-'])
+          )}
+        `;
+      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
+        c.innerHTML = `
+          <form onsubmit="return saveAparUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="useTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="useKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="useLokasi" type="text" placeholder="Lokasi Penggunaan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="useUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="useAlasan" type="text" placeholder="Alasan / Kejadian Penggunaan" required class="md:col-span-2 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan APAR</button>
+          </form>
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Pengguna', 'Alasan / Kejadian'],
+            STATE.aparUse.map(r => [fmtDate(r.tanggal), r.kode_apar, r.lokasi || '-', r.pengguna || '-', r.alasan || '-'])
+          )}
+        `;
       } else {
         c.innerHTML = `
           <div class="bg-black/30 p-6 rounded-2xl border border-white/10 text-center">
@@ -740,57 +798,20 @@
       return false;
     }
 
-    async function saveApdReq(e) {
+    async function saveAparInstalled(e) {
       e.preventDefault();
-      const tanggal = document.getElementById('reqTgl').value;
-      const nama_peminjam = document.getElementById('reqPeminjam').value.trim();
-      const nama_barang = document.getElementById('reqNama').value;
-      const jumlah = Number(document.getElementById('reqJml').value);
-      const aksi = document.getElementById('reqAksi').value;
-      let kondisi = document.getElementById('reqKondisi').value;
-
-      if (aksi === 'Peminjaman') {
-        const stok = getApdItemStock(nama_barang);
-
-        if (kondisi === 'Baik') {
-          if (stok.baik <= 0 || stok.baik < jumlah) {
-            if (stok.rusak >= jumlah && stok.rusak > 0) {
-              const ambilRusak = confirm(
-                `Stok Baik untuk "${nama_barang}" kosong/tidak mencukupi (tersisa ${stok.baik}).\n\n` +
-                `Tersedia ${stok.rusak} unit pada Stok Rusak.\n` +
-                `Apakah Anda ingin mengambil dari Stok Rusak?\n\n` +
-                `• Klik OK untuk mengambil dari Stok Rusak (akan mengurangi Stok Rusak).\n` +
-                `• Klik Cancel untuk membatalkan transaksi.`
-              );
-              if (!ambilRusak) {
-                showToast('Transaksi dibatalkan karena Stok Baik kosong/kurang.', true);
-                return false;
-              }
-              kondisi = 'Rusak';
-            } else {
-              alert(`Stok "${nama_barang}" kosong / tidak mencukupi (Baik: ${stok.baik}, Rusak: ${stok.rusak}). Transaksi tidak dapat diproses.`);
-              showToast('Stok kosong! Transaksi tidak dapat diproses.', true);
-              return false;
-            }
-          }
-        } else if (kondisi === 'Rusak') {
-          if (stok.rusak <= 0 || stok.rusak < jumlah) {
-            alert(`Stok Rusak untuk "${nama_barang}" kosong / tidak mencukupi (tersisa ${stok.rusak}). Transaksi tidak dapat diproses.`);
-            showToast('Stok Rusak kosong! Transaksi tidak dapat diproses.', true);
-            return false;
-          }
-        }
-      }
-
-      const payload = { tanggal, nama_peminjam, nama_barang, jumlah, aksi, kondisi };
+      const payload = {
+        tanggal: document.getElementById('instTgl').value,
+        kode_apar: document.getElementById('instKode').value.trim(),
+        lokasi: document.getElementById('instLokasi').value.trim(),
+        kondisi: document.getElementById('instKondisi').value,
+        keterangan: document.getElementById('instKet').value.trim(),
+        update_by: CURRENT_USER?.username || 'admin'
+      };
       try {
-        await apiFetch('/table/apd_request', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.apdRequest.unshift(payload);
-        showToast(
-          aksi === 'Peminjaman' && kondisi === 'Rusak'
-            ? `Berhasil! ${jumlah} unit diambil dari Stok Rusak.`
-            : 'Transaksi APD Request tersimpan di TiDB Cloud!'
-        );
+        await apiFetch('/table/apar_installed', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.aparInstalled.unshift(payload);
+        showToast('Data APAR Terpasang berhasil disimpan ke TiDB Cloud!');
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menyimpan: ' + err.message, true);
@@ -798,22 +819,41 @@
       return false;
     }
 
-    async function saveAparStock(e) {
+    async function saveAparCheck(e) {
       e.preventDefault();
       const payload = {
-        kode_apar: document.getElementById('aparKode').value.trim(),
-        jenis: document.getElementById('aparJenis').value,
-        isi: document.getElementById('aparIsi').value,
-        berat: document.getElementById('aparBerat').value.trim(),
-        kondisi: document.getElementById('aparKondisi').value,
-        keterangan: document.getElementById('aparKet').value,
-        update_by: CURRENT_USER?.username || 'admin',
-        tanggal_update: new Date().toISOString().slice(0, 10)
+        tanggal_cek: document.getElementById('chkTgl').value,
+        kode_apar: document.getElementById('chkKode').value.trim(),
+        tekanan: document.getElementById('chkTekanan').value,
+        segel: document.getElementById('chkSegel').value,
+        kondisi: document.getElementById('chkKondisi').value,
+        catatan: document.getElementById('chkCatatan').value.trim(),
+        inspector: CURRENT_USER?.username || 'admin'
       };
       try {
-        await apiFetch('/table/apar_stock', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.aparStock.unshift(payload);
-        showToast('Stock APAR berhasil disimpan ke TiDB Cloud!');
+        await apiFetch('/table/apar_check', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.aparCheck.unshift(payload);
+        showToast('Hasil Inspeksi APAR berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
+    async function saveAparUse(e) {
+      e.preventDefault();
+      const payload = {
+        tanggal: document.getElementById('useTgl').value,
+        kode_apar: document.getElementById('useKode').value.trim(),
+        lokasi: document.getElementById('useLokasi').value.trim(),
+        pengguna: document.getElementById('useUser').value.trim(),
+        alasan: document.getElementById('useAlasan').value.trim()
+      };
+      try {
+        await apiFetch('/table/apar_use', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.aparUse.unshift(payload);
+        showToast('Riwayat Penggunaan APAR berhasil disimpan ke TiDB Cloud!');
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menyimpan: ' + err.message, true);
