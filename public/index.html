@@ -266,6 +266,7 @@
     // STATE DATA (diisi langsung dari TiDB Cloud lewat /api/bootstrap)
     let STATE = {
       masterApd: ['Helm Safety', 'Rompi Reflektif', 'Sepatu Safety', 'Sarung Tangan'],
+      masterApdRaw: [],
       apdStock: [],
       apdRequest: [],
       aparStock: [],
@@ -325,6 +326,7 @@
         const resp = await apiFetch('/bootstrap');
         const d = resp.data || {};
         if (Array.isArray(d.masterApd) && d.masterApd.length) {
+          STATE.masterApdRaw = d.masterApd;
           STATE.masterApd = d.masterApd.map(x => x.nama_barang || x);
         }
         STATE.apdStock = d.apdStock || [];
@@ -605,7 +607,10 @@
               <select id="apdNama" class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
                 ${STATE.masterApd.map(n => `<option value="${n}">${n}</option>`).join('')}
               </select>
-              <button type="button" onclick="addMasterApd()" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
+              <button type="button" onclick="editMasterApd()" title="Edit Nama Barang" class="px-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold flex items-center justify-center">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="addMasterApd()" title="Tambah Barang Baru" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
             </div>
             <input id="apdJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <select id="apdKondisi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
@@ -691,11 +696,21 @@
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Installed') {
+        const lokasiOpts = STATE.lokasiApar.map(l => {
+          const val = l.nama_lokasi || l.kode_lokasi || l;
+          return `<option value="${val}">${val}</option>`;
+        }).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparInstalled(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="instTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <input id="instKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="instLokasi" type="text" placeholder="Lokasi / Area Pemasangan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <div class="flex gap-1.5">
+              <select id="instLokasi" required class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+                <option value="">-- Pilih Lokasi --</option>
+                ${lokasiOpts}
+              </select>
+              <button type="button" onclick="addMasterLokasiApar()" title="Tambah Lokasi APAR" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
+            </div>
             <select id="instKondisi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="Baik">Baik</option>
               <option value="Perlu Isi Ulang">Perlu Isi Ulang</option>
@@ -735,11 +750,21 @@
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
+        const lokasiOpts = STATE.lokasiApar.map(l => {
+          const val = l.nama_lokasi || l.kode_lokasi || l;
+          return `<option value="${val}">${val}</option>`;
+        }).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="useTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <input id="useKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="useLokasi" type="text" placeholder="Lokasi Penggunaan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <div class="flex gap-1.5">
+              <select id="useLokasi" required class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+                <option value="">-- Pilih Lokasi --</option>
+                ${lokasiOpts}
+              </select>
+              <button type="button" onclick="addMasterLokasiApar()" title="Tambah Lokasi APAR" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
+            </div>
             <input id="useUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <input id="useAlasan" type="text" placeholder="Alasan / Kejadian Penggunaan" required class="md:col-span-2 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan APAR</button>
@@ -767,15 +792,62 @@
       const nama = prompt('Masukkan nama barang APD baru:');
       if (!nama || !nama.trim()) return;
       try {
-        await apiFetch('/table/master_apd_items', {
+        const res = await apiFetch('/table/master_apd_items', {
           method: 'POST',
           body: JSON.stringify({ nama_barang: nama.trim() })
         });
         STATE.masterApd.push(nama.trim());
+        STATE.masterApdRaw.push({ id: res.id, nama_barang: nama.trim() });
         showToast('Barang APD baru ditambahkan!');
         renderWorkspace();
       } catch (err) {
         showToast(err.message, true);
+      }
+    }
+
+    async function editMasterApd() {
+      const sel = document.getElementById('apdNama');
+      if (!sel || !sel.value) return;
+      const oldName = sel.value;
+      const newName = prompt(`Ubah nama barang APD "${oldName}" menjadi:`, oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+
+      const trimmed = newName.trim();
+      const rawItem = (STATE.masterApdRaw || []).find(x => (x.nama_barang || x) === oldName);
+      try {
+        if (rawItem && rawItem.id) {
+          await apiFetch(`/table/master_apd_items/${rawItem.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ nama_barang: trimmed })
+          });
+          rawItem.nama_barang = trimmed;
+        }
+        const idx = STATE.masterApd.indexOf(oldName);
+        if (idx !== -1) STATE.masterApd[idx] = trimmed;
+        // Perbarui nama di state histori lokal agar tampilan langsung sinkron
+        STATE.apdStock.forEach(r => { if (r.nama_barang === oldName) r.nama_barang = trimmed; });
+        STATE.apdRequest.forEach(r => { if (r.nama_barang === oldName) r.nama_barang = trimmed; });
+        showToast(`Nama barang berhasil diubah menjadi "${trimmed}"!`);
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal mengubah nama: ' + err.message, true);
+      }
+    }
+
+    async function addMasterLokasiApar() {
+      const kode = prompt('Masukkan Kode / Nama Lokasi APAR baru (mis. LOK-01 atau Gudang A):');
+      if (!kode || !kode.trim()) return;
+      const val = kode.trim();
+      try {
+        const res = await apiFetch('/table/master_lokasi_apar', {
+          method: 'POST',
+          body: JSON.stringify({ kode_lokasi: val, nama_lokasi: val })
+        });
+        STATE.lokasiApar.push({ id: res.id, kode_lokasi: val, nama_lokasi: val });
+        showToast(`Lokasi APAR "${val}" ditambahkan!`);
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menambah lokasi: ' + err.message, true);
       }
     }
 
