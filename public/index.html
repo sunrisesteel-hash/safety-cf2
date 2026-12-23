@@ -432,14 +432,33 @@
     function renderCarousel() {
       const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
       const track = document.getElementById('carouselTrack');
-      const visible = MODULES.map((m, idx) => ({ m, idx }))
-        .filter(({ m }) => !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
 
-      track.innerHTML = visible.map(({ m, idx }) => {
-        const isActive = idx === ACTIVE_MOD_IDX;
+      let items = [];
+      if (q) {
+        items = MODULES.map((m, idx) => ({ m, idx, rel: idx === ACTIVE_MOD_IDX ? 0 : 1 }))
+          .filter(({ m }) => m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+      } else {
+        // Susun secara melingkar (berputar): kartu aktif selalu tepat di tengah (offset 0)
+        const total = MODULES.length;
+        const offsets = [-2, -1, 0, 1, 2];
+        items = offsets.map(offset => {
+          const idx = (ACTIVE_MOD_IDX + offset + total) % total;
+          return { m: MODULES[idx], idx, rel: offset };
+        });
+      }
+
+      track.innerHTML = items.map(({ m, idx, rel }) => {
+        const isActive = rel === 0;
+        const absRel = Math.abs(rel);
+        const sizeClass = isActive
+          ? 'w-64 sm:w-72 h-80 sm:h-96 border-gold shadow-2xl scale-100 opacity-100 z-20'
+          : absRel === 1
+            ? 'w-44 sm:w-52 h-64 sm:h-72 border-white/25 opacity-80 hover:opacity-100 scale-95 z-10'
+            : 'hidden md:block w-36 sm:w-44 h-56 sm:h-64 border-white/15 opacity-55 hover:opacity-90 scale-90 z-0';
+
         return `
           <div onclick="selectModule(${idx})"
-            class="carousel-card relative cursor-pointer rounded-3xl overflow-hidden shrink-0 border ${isActive ? 'w-64 sm:w-72 h-80 sm:h-96 border-gold shadow-2xl scale-100 opacity-100 z-10' : 'w-44 sm:w-52 h-64 sm:h-72 border-white/20 opacity-75 hover:opacity-100 scale-95'}">
+            class="carousel-card relative cursor-pointer rounded-3xl overflow-hidden shrink-0 border ${sizeClass}">
             <img src="${m.image}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20"></div>
             <div class="relative h-full p-5 flex flex-col justify-between">
@@ -450,8 +469,8 @@
                 <span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/50 border border-white/20 text-gray-200">${m.subs.length} Menu</span>
               </div>
               <div>
-                <h3 class="font-serif text-2xl font-bold text-white">${m.title}</h3>
-                <p class="text-xs text-gray-300 mt-1">${m.desc}</p>
+                <h3 class="font-serif ${isActive ? 'text-2xl' : 'text-lg'} font-bold text-white">${m.title}</h3>
+                <p class="text-xs text-gray-300 mt-1 line-clamp-2">${m.desc}</p>
               </div>
             </div>
           </div>
