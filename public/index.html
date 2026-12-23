@@ -1,26 +1,25 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0D10" />
-  <title>HSE Safety Pro — Command Center</title>
+  <title>HSE Safety Pro — Integrated Safety Command Center</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
             obsidian: '#0B0D10',
             gold: '#D8B774',
             goldHover: '#C7A35D',
-            glassDark: '#141820'
+            elevated: '#141820'
           },
           fontFamily: {
             serif: ['"Playfair Display"', 'serif'],
@@ -38,20 +37,19 @@
       color: #E5E7EB;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .hero-bg {
-      background-image:
-        linear-gradient(to bottom, rgba(11,13,16,0.72), rgba(11,13,16,0.88)),
-        url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80');
+    .bg-luxury {
+      background-image: linear-gradient(to bottom, rgba(11,13,16,0.78), rgba(11,13,16,0.92)),
+        url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
     }
     @media (max-width: 768px) {
-      .hero-bg { background-attachment: scroll; }
-      button, input, select, textarea { min-height: 40px; }
+      .bg-luxury { background-attachment: scroll; }
+      button, input, select { min-height: 40px; }
     }
-    .glass-panel {
-      background: rgba(20, 24, 32, 0.68);
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -59,48 +57,48 @@
     .safe-bottom {
       padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
-    .table-scroll {
+    .carousel-card {
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-    }
-    .carousel-card {
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="hero-bg min-h-screen flex flex-col">
+<body class="bg-luxury min-h-screen flex flex-col">
 
-  <!-- ===================== 1. LOGIN SCREEN ===================== -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center px-4 py-8">
-    <div class="glass-panel w-full max-w-md rounded-3xl p-7 sm:p-9 shadow-2xl border border-white/20">
-      <div class="flex flex-col items-center text-center mb-7">
-        <div class="w-16 h-16 rounded-full bg-white text-obsidian border-2 border-gold flex items-center justify-center shadow-lg mb-4">
+  <!-- ===================================================================== -->
+  <!-- HALAMAN LOGIN                                                         -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-luxury">
+    <div class="glass w-full max-w-md rounded-3xl p-8 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="w-16 h-16 rounded-full bg-white text-obsidian flex items-center justify-center border-2 border-gold shadow-lg mb-4">
           <i data-lucide="shield-check" class="w-8 h-8"></i>
         </div>
-        <h1 class="font-serif text-3xl text-white tracking-tight">HSE SAFETY PRO</h1>
+        <h1 class="font-serif text-3xl font-bold text-white tracking-wide">HSE SAFETY PRO</h1>
         <p class="text-[11px] uppercase tracking-[0.22em] text-gray-300 mt-1">Integrated Safety Command Center</p>
       </div>
 
-      <form id="loginForm" onsubmit="return handleLogin(event)" class="space-y-4">
+      <form onsubmit="return handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1.5">Username</label>
-          <input id="loginUser" type="text" required autocomplete="username"
-            placeholder="Masukkan username"
-            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username"
+            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-3 text-sm text-white focus:outline-none focus:border-gold transition" />
         </div>
         <div>
           <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1.5">Password</label>
-          <input id="loginPass" type="password" required autocomplete="current-password"
-            placeholder="Masukkan password"
-            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-3 text-sm text-white focus:outline-none focus:border-gold transition" />
         </div>
 
-        <p id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2"></p>
+        <p id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
 
-        <button id="loginBtn" type="submit"
-          class="w-full rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold text-sm py-3 px-6 flex items-center justify-center gap-2 transition-all shadow-lg">
+        <button id="btnLogin" type="submit"
+          class="w-full rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-3 text-sm flex items-center justify-center gap-2 transition shadow-lg">
           <span>MASUK DASHBOARD</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
@@ -108,234 +106,175 @@
     </div>
   </div>
 
-  <!-- ===================== 2. MAIN APP ===================== -->
-  <div id="appScreen" class="hidden flex-1 flex flex-col">
+  <!-- ===================================================================== -->
+  <!-- APLIKASI UTAMA (DASHBOARD)                                            -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden flex-1 flex flex-col min-h-screen">
 
     <!-- TOP HEADER -->
-    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-col gap-4">
-      <div class="flex items-center justify-between gap-4">
-        <!-- Logo Kiri -->
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="w-11 h-11 rounded-full bg-white text-obsidian border-2 border-gold flex items-center justify-center shadow-md">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h1 class="font-serif text-lg sm:text-xl text-white leading-tight">HSE Safety Pro</h1>
-            <p id="userBadge" class="text-[11px] text-gold uppercase tracking-wider">ADMIN</p>
-          </div>
+    <header class="w-full max-w-7xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-white text-obsidian flex items-center justify-center border-2 border-gold shadow">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
         </div>
-
-        <!-- Ikon Menu Kanan (Desktop) -->
-        <nav id="topNavIcons" class="hidden lg:flex items-center divide-x divide-white/15">
-          <!-- Di-render JS -->
-        </nav>
-
-        <!-- Notifikasi & Logout -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openReminderPopup()" title="Cek Reminder"
-            class="relative w-10 h-10 rounded-full glass-panel flex items-center justify-center text-gray-200 hover:text-gold transition">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-gold"></span>
-          </button>
-          <button onclick="logout()"
-            class="rounded-full glass-panel px-4 py-2 text-xs text-gray-200 hover:text-white hover:border-gold/50 flex items-center gap-1.5 transition">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Keluar</span>
-          </button>
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-white leading-tight">HSE Safety Pro</h2>
+          <p id="userBadge" class="text-[11px] uppercase tracking-wider text-gold">USER • ROLE</p>
         </div>
       </div>
 
-      <!-- Search Pill -->
-      <div class="flex justify-end">
-        <div class="relative w-full sm:w-80">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="globalSearch" oninput="renderCarousel()" type="text" placeholder="Cari modul HSE..."
-            class="w-full rounded-full bg-black/40 border border-white/25 pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:border-gold backdrop-blur-md" />
-        </div>
+      <!-- Ikon Menu Cepat (Desktop) -->
+      <nav id="topNavIcons" class="hidden lg:flex items-center gap-1 glass rounded-full px-3 py-1.5"></nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="showToast('Sinkronisasi data terbaru dari TiDB Cloud...')" title="Refresh Data"
+          onclick="loadFromDatabase()"
+          class="w-10 h-10 rounded-full glass flex items-center justify-center hover:border-gold transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-gold"></i>
+        </button>
+        <button onclick="handleLogout()"
+          class="rounded-full glass px-4 py-2 text-xs font-medium text-white hover:border-rose-400 hover:text-rose-300 flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Keluar</span>
+        </button>
       </div>
     </header>
 
-    <!-- HERO + 3D CENTER-FOCUSED CAROUSEL -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-28">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-2 mb-6">
-        <!-- Info Modul Aktif (Kiri) -->
-        <div class="lg:col-span-4 space-y-3 text-center lg:text-left">
-          <p class="text-[11px] uppercase tracking-[0.25em] text-gold">Safety Management System</p>
-          <h2 id="heroTitle" class="font-serif text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">APD</h2>
-          <p id="heroDesc" class="text-sm text-gray-300 max-w-md mx-auto lg:mx-0">Stock, Request & Report APD terintegrasi database TiDB Cloud.</p>
-          <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-            <button onclick="scrollToWorkspace()"
-              class="rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold text-xs sm:text-sm px-6 py-2.5 flex items-center gap-2 transition shadow-lg">
-              <span>BUKA MODUL</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-            <button onclick="loadFromDatabase()"
-              class="rounded-full glass-panel text-xs text-gray-200 hover:border-gold px-4 py-2.5 flex items-center gap-1.5 transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Sinkron DB</span>
-            </button>
-          </div>
-          <p id="syncStatus" class="text-[11px] text-gray-400 pt-1">Status DB: Siap terhubung</p>
-        </div>
-
-        <!-- 3D Slideshow Carousel (Kanan) -->
-        <div class="lg:col-span-8 flex flex-col items-center">
-          <div class="relative w-full h-[260px] sm:h-[310px] flex items-center justify-center overflow-hidden">
-            <div id="carouselStage" class="relative w-full h-full flex items-center justify-center">
-              <!-- Di-render JS -->
-            </div>
-          </div>
-
-          <!-- Bottom Circular Pill Dock -->
-          <div class="mt-4 glass-panel rounded-full px-3 py-2 flex items-center gap-2 sm:gap-3 shadow-xl max-w-full overflow-x-auto no-scrollbar">
-            <button onclick="shiftCarousel(-1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-obsidian flex items-center justify-center shrink-0 transition">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <div id="dockIcons" class="flex items-center gap-2">
-              <!-- Di-render JS -->
-            </div>
-            <button onclick="shiftCarousel(1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-obsidian flex items-center justify-center shrink-0 transition">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
+    <!-- HERO & SEARCH -->
+    <section class="w-full max-w-7xl mx-auto px-4 pt-2 pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.25em] text-gold mb-1">Safety Management System</p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-white">Pilih Modul Operasional</h1>
       </div>
-
-      <!-- WORKSPACE PANEL (SUBMENU + FORM + TABEL) -->
-      <section id="workspaceSection" class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl border border-white/20">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
-          <div>
-            <h3 id="wsTitle" class="font-serif text-2xl text-white">APD</h3>
-            <p id="wsSubtitle" class="text-xs text-gray-400">Stock, Request & Report APD</p>
-          </div>
-          <div id="subMenuTabs" class="flex flex-wrap gap-2">
-            <!-- Di-render JS -->
-          </div>
-        </div>
-        <div id="workspaceContent" class="space-y-5">
-          <!-- Di-render JS -->
-        </div>
-      </section>
-    </main>
-
-    <!-- FOOTER BAR -->
-    <footer class="safe-bottom w-full bg-black/75 border-t border-white/10 text-[11px] text-gray-400">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>Database: <strong class="text-gray-200">hse-safety-db</strong> (TiDB Cloud)</span>
-        </div>
-        <div>API Endpoint: <strong class="text-gold">/api</strong></div>
-        <div>HSE Safety Pro v2.0 • Cloudflare Workers</div>
+      <div class="relative w-full md:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="searchInput" type="text" oninput="renderCarousel()" placeholder="Cari modul HSE..."
+          class="w-full rounded-full glass pl-10 pr-4 py-2.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-gold" />
       </div>
-    </footer>
-  </div>
+    </section>
 
-  <!-- MODAL POP-UP REMINDER -->
-  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-6 border border-gold/40 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif text-xl text-gold flex items-center gap-2">
-          <i data-lucide="bell-ring" class="w-5 h-5"></i>
-          Pengingat Jadwal HSE
-        </h3>
-        <button onclick="closeReminderPopup()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
+    <!-- INTERACTIVE CENTER-FOCUSED CARD CAROUSEL (SLIDESHOW) -->
+    <section class="w-full max-w-7xl mx-auto px-4 py-4">
+      <div class="relative flex items-center justify-center">
+        <button onclick="slideCarousel(-1)" aria-label="Sebelumnya"
+          class="hidden sm:flex z-20 w-10 h-10 rounded-full glass items-center justify-center hover:border-gold hover:text-gold transition mr-3 shrink-0">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+
+        <div id="carouselTrack" class="flex items-center justify-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar py-4 w-full"></div>
+
+        <button onclick="slideCarousel(1)" aria-label="Berikutnya"
+          class="hidden sm:flex z-20 w-10 h-10 rounded-full glass items-center justify-center hover:border-gold hover:text-gold transition ml-3 shrink-0">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="reminderModalBody" class="space-y-2.5 text-sm text-gray-200"></div>
-      <button onclick="closeReminderPopup()" class="mt-5 w-full rounded-full bg-gold text-obsidian font-semibold py-2.5 text-xs">
-        Tutup Notifikasi
-      </button>
+    </section>
+
+    <!-- WORKSPACE PANEL (SUBMENU, FORM INPUT, & TABEL) -->
+    <main class="w-full max-w-7xl mx-auto px-4 pb-28 flex-1">
+      <div class="glass rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/15">
+          <div>
+            <h3 id="wsTitle" class="font-serif text-2xl font-bold text-white">APD</h3>
+            <p id="wsDesc" class="text-xs text-gray-300 mt-0.5">Stock, Request & Report APD</p>
+          </div>
+          <div id="subMenuTabs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="workspaceContent" class="pt-5 space-y-5"></div>
+      </div>
+    </main>
+
+    <!-- BOTTOM CIRCULAR PILL DOCK -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 safe-bottom">
+      <div id="bottomDock" class="glass rounded-full px-3 py-2 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl"></div>
     </div>
   </div>
 
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 glass rounded-2xl px-4 py-3 text-xs text-white border border-gold/40 shadow-2xl"></div>
+
   <script>
     // =========================================================================
-    // KONFIGURASI API (SAMAKAN API_KEY DENGAN APP_API_KEY DI CLOUDFLARE)
+    // KONFIGURASI API (100% TERHUBUNG KE CLOUDFLARE WORKER + TIDB CLOUD)
     // =========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalfath2026';
+    const API_KEY = 'Hafidzalfath2026'; // Samakan persis dengan APP_API_KEY di Cloudflare Variables
 
-    // =========================================================================
-    // DEFINISI 7 MODUL UTAMA + GAMBAR SLIDESHOW
-    // =========================================================================
+    let CURRENT_USER = null;
+    let ACTIVE_MOD_IDX = 0;
+    let ACTIVE_SUB = '';
+
     const MODULES = [
       {
         key: 'apd',
         title: 'APD',
-        desc: 'Stock, Request & Report APD (Otomatis potong/tambah stok Baik & Rusak).',
+        desc: 'Stock, Request & Report APD',
         icon: 'hard-hat',
-        img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80',
+        image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
         subs: ['APD Stock', 'APD Request', 'APD List']
       },
       {
         key: 'apar',
         title: 'APAR',
-        desc: 'Stock, Installed, Check & Use APAR terintegrasi lokasi dan update_by.',
+        desc: 'Stock, Installed, Check & Use',
         icon: 'flame',
-        img: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80',
+        image: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80',
         subs: ['APAR Stock', 'APAR Installed', 'APAR Check', 'APAR Use']
       },
       {
         key: 'p3k',
         title: 'P3K',
-        desc: 'P3K Stock (expired date), Kotak P3K Box & Riwayat Penggunaan.',
+        desc: 'Stock, Box & Penggunaan P3K',
         icon: 'briefcase-medical',
-        img: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=900&q=80',
+        image: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=800&q=80',
         subs: ['P3K Stock', 'P3K Box', 'P3K Use']
       },
       {
         key: 'permit',
         title: 'Safety Permit',
-        desc: 'Izin kerja kontraktor, jumlah pekerja, jam masuk/keluar & riwayat.',
-        icon: 'file-check',
-        img: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=80',
-        subs: ['Input Permit', 'Report Permit']
+        desc: 'Izin Kerja & Export Laporan',
+        icon: 'file-check-2',
+        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',
+        subs: ['Input Permit', 'Riwayat Permit']
       },
       {
         key: 'accident',
         title: 'Accident',
-        desc: 'Laporan insiden kerja, kronologi, kerugian & dokumentasi (maks. 3 foto).',
+        desc: 'Laporan Insiden (Maks 3 Foto)',
         icon: 'alert-triangle',
-        img: 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=900&q=80',
-        subs: ['Input Accident', 'History Accident']
+        image: 'https://images.unsplash.com/photo-1584467735871-8e85353a8413?auto=format&fit=crop&w=800&q=80',
+        subs: ['Input Accident', 'Riwayat Accident']
       },
       {
         key: 'training',
         title: 'Training',
-        desc: 'Jadwal & materi pelatihan K3, peserta & dokumentasi (maks. 4 foto).',
+        desc: 'Pelatihan K3 (Maks 4 Foto)',
         icon: 'graduation-cap',
-        img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
-        subs: ['Input Training', 'History Training']
+        image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80',
+        subs: ['Input Training', 'Riwayat Training']
       },
       {
         key: 'reminder',
         title: 'Reminder',
-        desc: 'Kalender HSE, pengingat berulang H-30..H-1, Pop-Up & Email Alert.',
+        desc: 'Kalender, Pop-up & Email H-30..H-1',
         icon: 'calendar-clock',
-        img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=900&q=80',
-        subs: ['Kalender & Input', 'Daftar Reminder']
+        image: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80',
+        subs: ['Input Reminder', 'Daftar Reminder']
       }
     ];
 
-    // =========================================================================
-    // STATE APLIKASI (DIISI DARI DATABASE TiDB CLOUD)
-    // =========================================================================
-    let currentUser = null;
-    let activeIdx = 0;
-    let activeSub = MODULES[0].subs[0];
-
-    const STATE = {
-      masterApd: ['Helm Safety', 'Sepatu Safety', 'Rompi Reflektif', 'Sarung Tangan'],
+    // STATE DATA (diisi langsung dari TiDB Cloud lewat /api/bootstrap)
+    let STATE = {
+      masterApd: ['Helm Safety', 'Rompi Reflektif', 'Sepatu Safety', 'Sarung Tangan'],
       apdStock: [],
       apdRequest: [],
-      lokasiApar: [],
       aparStock: [],
       aparInstalled: [],
       aparCheck: [],
       aparUse: [],
-      masterP3k: ['Perban Steril', 'Betadine', 'Plester', 'Alkohol 70%'],
+      lokasiApar: [],
+      masterP3k: ['Plester', 'Perban Steril', 'Betadine'],
       p3kStock: [],
       p3kBox: [],
       p3kUse: [],
@@ -346,9 +285,22 @@
     };
 
     // =========================================================================
-    // API HELPER
+    // HELPER API & UTILITAS
     // =========================================================================
-    async function apiRequest(endpoint, options = {}) {
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed top-5 right-5 z-50 glass rounded-2xl px-4 py-3 text-xs shadow-2xl border ${isErr ? 'text-rose-300 border-rose-500/50' : 'text-gold border-gold/40'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function fmtDate(val) {
+      if (!val) return '-';
+      return String(val).slice(0, 10);
+    }
+
+    async function apiFetch(endpoint, options = {}) {
       const res = await fetch(`${API_URL}${endpoint}`, {
         ...options,
         headers: {
@@ -357,86 +309,35 @@
           ...(options.headers || {})
         }
       });
-      const ct = res.headers.get('content-type') || '';
-      const raw = await res.text();
-      if (!ct.includes('application/json')) {
-        throw new Error('Respon server bukan JSON. Cek Worker URL & status deploy.');
+      const contentType = res.headers.get('content-type') || '';
+      const text = await res.text();
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Respon server bukan JSON (HTTP ${res.status}).`);
       }
-      const data = JSON.parse(raw);
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Request API gagal');
+      const data = JSON.parse(text);
+      if (!res.ok || data.success === false) {
+        throw new Error(data.error || `Request gagal (HTTP ${res.status})`);
       }
       return data;
     }
 
-    // =========================================================================
-    // AUTH LOGIN & LOGOUT
-    // =========================================================================
-    async function handleLogin(e) {
-      if (e) e.preventDefault();
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const errEl = document.getElementById('loginError');
-      const btn = document.getElementById('loginBtn');
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.innerHTML = '<span>MEMVERIFIKASI...</span>';
-
-      try {
-        const res = await apiRequest('/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ username, password })
-        });
-        currentUser = res.user;
-        localStorage.setItem('hse_user', JSON.stringify(currentUser));
-        await showApp(currentUser);
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>MASUK DASHBOARD</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
-        lucide.createIcons();
-      }
-      return false;
-    }
-
-    function logout() {
-      localStorage.removeItem('hse_user');
-      currentUser = null;
-      document.getElementById('appScreen').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    }
-
-    async function showApp(user) {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('userBadge').textContent = `${user.full_name || user.username} • ${String(user.role || 'STAFF').toUpperCase()}`;
-      renderTopNav();
-      renderCarousel();
-      await loadFromDatabase();
-      renderWorkspace();
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // SINKRONISASI DATA DARI TiDB CLOUD (/api/bootstrap)
-    // =========================================================================
     async function loadFromDatabase() {
-      const statusEl = document.getElementById('syncStatus');
-      if (statusEl) statusEl.textContent = 'Status DB: Menyinkronkan data...';
       try {
-        const res = await apiRequest('/bootstrap');
-        const d = res.data || {};
-        if (Array.isArray(d.masterApd) && d.masterApd.length) STATE.masterApd = d.masterApd.map(x => x.nama_barang);
+        const resp = await apiFetch('/bootstrap');
+        const d = resp.data || {};
+        if (Array.isArray(d.masterApd) && d.masterApd.length) {
+          STATE.masterApd = d.masterApd.map(x => x.nama_barang || x);
+        }
         STATE.apdStock = d.apdStock || [];
         STATE.apdRequest = d.apdRequest || [];
-        STATE.lokasiApar = d.lokasiApar || [];
         STATE.aparStock = d.aparStock || [];
         STATE.aparInstalled = d.aparInstalled || [];
         STATE.aparCheck = d.aparCheck || [];
         STATE.aparUse = d.aparUse || [];
-        if (Array.isArray(d.masterP3k) && d.masterP3k.length) STATE.masterP3k = d.masterP3k.map(x => x.nama_barang);
+        STATE.lokasiApar = d.lokasiApar || [];
+        if (Array.isArray(d.masterP3k) && d.masterP3k.length) {
+          STATE.masterP3k = d.masterP3k.map(x => x.nama_barang || x);
+        }
         STATE.p3kStock = d.p3kStock || [];
         STATE.p3kBox = d.p3kBox || [];
         STATE.p3kUse = d.p3kUse || [];
@@ -444,103 +345,221 @@
         STATE.accident = d.accident || [];
         STATE.training = d.training || [];
         STATE.reminders = d.reminders || [];
-        if (statusEl) statusEl.textContent = `Status DB: Tersinkron (${new Date().toLocaleTimeString('id-ID')})`;
         renderWorkspace();
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Status DB: Gagal memuat (${err.message})`;
+        showToast('Gagal memuat DB: ' + err.message, true);
       }
+    }
+
+    // =========================================================================
+    // LOGIN & LOGOUT
+    // =========================================================================
+    async function handleLogin(e) {
+      if (e) e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'MEMVERIFIKASI...';
+
+      try {
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        CURRENT_USER = data.user;
+        localStorage.setItem('hse_user', JSON.stringify(data.user));
+        localStorage.setItem('hse_token', data.token || '');
+        showApp(data.user);
+        showToast(`Selamat datang, ${data.user.full_name || data.user.username}!`);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'MASUK DASHBOARD';
+      }
+      return false;
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('hse_user');
+      localStorage.removeItem('hse_token');
+      CURRENT_USER = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function showApp(user) {
+      CURRENT_USER = user;
+      document.getElementById('userBadge').textContent = `${user.full_name || user.username} • ${String(user.role || 'STAFF').toUpperCase()}`;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      ACTIVE_SUB = MODULES[ACTIVE_MOD_IDX].subs[0];
+      renderNavs();
+      renderCarousel();
+      renderWorkspace();
+      loadFromDatabase();
     }
 
     // =========================================================================
     // NAVIGASI, CAROUSEL SLIDESHOW 3D & DOCK
     // =========================================================================
-    function renderTopNav() {
-      const nav = document.getElementById('topNavIcons');
-      nav.innerHTML = MODULES.map((m, i) => `
-        <button onclick="selectModule(${i})" class="px-3.5 py-1 flex flex-col items-center gap-1 text-[10px] uppercase tracking-wider transition ${i === activeIdx ? 'text-gold' : 'text-gray-300 hover:text-white'}">
-          <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+    function renderNavs() {
+      const topNav = document.getElementById('topNavIcons');
+      const dock = document.getElementById('bottomDock');
+
+      topNav.innerHTML = MODULES.map((m, i) => `
+        <button onclick="selectModule(${i})" title="${m.title}"
+          class="px-3 py-1.5 rounded-full text-[11px] font-medium flex items-center gap-1.5 transition ${i === ACTIVE_MOD_IDX ? 'bg-gold text-obsidian' : 'text-gray-300 hover:text-white'}">
+          <i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>
           <span>${m.title}</span>
         </button>
       `).join('');
+
+      dock.innerHTML = MODULES.map((m, i) => `
+        <button onclick="selectModule(${i})" title="${m.title}"
+          class="w-10 h-10 rounded-full flex items-center justify-center transition ${i === ACTIVE_MOD_IDX ? 'bg-gold text-obsidian scale-110 shadow-lg' : 'text-gray-300 hover:bg-white/10 hover:text-white'}">
+          <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+        </button>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
     }
 
-    function selectModule(idx) {
-      activeIdx = (idx + MODULES.length) % MODULES.length;
-      activeSub = MODULES[activeIdx].subs[0];
-      renderTopNav();
+    function renderCarousel() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const track = document.getElementById('carouselTrack');
+      const visible = MODULES.map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+
+      track.innerHTML = visible.map(({ m, idx }) => {
+        const isActive = idx === ACTIVE_MOD_IDX;
+        return `
+          <div onclick="selectModule(${idx})"
+            class="carousel-card relative cursor-pointer rounded-3xl overflow-hidden shrink-0 border ${isActive ? 'w-64 sm:w-72 h-80 sm:h-96 border-gold shadow-2xl scale-100 opacity-100 z-10' : 'w-44 sm:w-52 h-64 sm:h-72 border-white/20 opacity-75 hover:opacity-100 scale-95'}">
+            <img src="${m.image}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20"></div>
+            <div class="relative h-full p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div class="w-10 h-10 rounded-xl glass flex items-center justify-center text-gold">
+                  <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/50 border border-white/20 text-gray-200">${m.subs.length} Menu</span>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold text-white">${m.title}</h3>
+                <p class="text-xs text-gray-300 mt-1">${m.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function slideCarousel(dir) {
+      ACTIVE_MOD_IDX = (ACTIVE_MOD_IDX + dir + MODULES.length) % MODULES.length;
+      ACTIVE_SUB = MODULES[ACTIVE_MOD_IDX].subs[0];
+      renderNavs();
       renderCarousel();
       renderWorkspace();
     }
 
-    function shiftCarousel(dir) {
-      selectModule(activeIdx + dir);
+    function selectModule(idx) {
+      ACTIVE_MOD_IDX = idx;
+      ACTIVE_SUB = MODULES[idx].subs[0];
+      renderNavs();
+      renderCarousel();
+      renderWorkspace();
     }
 
-    function scrollToWorkspace() {
-      document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function renderCarousel() {
-      const stage = document.getElementById('carouselStage');
-      const dock = document.getElementById('dockIcons');
-      const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
-      const activeMod = MODULES[activeIdx];
-
-      document.getElementById('heroTitle').textContent = activeMod.title;
-      document.getElementById('heroDesc').textContent = activeMod.desc;
-
-      stage.innerHTML = MODULES.map((m, i) => {
-        let offset = i - activeIdx;
-        if (offset > MODULES.length / 2) offset -= MODULES.length;
-        if (offset < -MODULES.length / 2) offset += MODULES.length;
-
-        const abs = Math.abs(offset);
-        const hidden = abs > 2;
-        const dim = q && !m.title.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q);
-
-        const translateX = offset * 145;
-        const scale = abs === 0 ? 1 : (abs === 1 ? 0.82 : 0.66);
-        const zIndex = 30 - abs * 10;
-        const opacity = hidden ? 0 : (dim ? 0.25 : (abs === 0 ? 1 : (abs === 1 ? 0.72 : 0.42)));
-
-        return `
-          <button type="button" onclick="selectModule(${i})"
-            style="transform: translateX(${translateX}px) scale(${scale}); z-index:${zIndex}; opacity:${opacity};"
-            class="carousel-card absolute w-[195px] sm:w-[225px] h-[250px] sm:h-[290px] rounded-2xl overflow-hidden text-left border ${abs === 0 ? 'border-white/70 shadow-[0_0_35px_rgba(216,183,116,0.35)]' : 'border-white/20'}">
-            <img src="${m.img}" alt="${m.title}" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15"></div>
-            <div class="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-gold">
-              <i data-lucide="${m.icon}" class="w-4 h-4"></i>
-            </div>
-            <div class="absolute bottom-3.5 left-3.5 right-3.5">
-              <p class="font-serif text-xl text-white leading-tight">${m.title}</p>
-              <p class="text-[11px] text-gray-300 mt-1 line-clamp-2">${m.subs.join(' • ')}</p>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      dock.innerHTML = MODULES.map((m, i) => `
-        <button onclick="selectModule(${i})" title="${m.title}"
-          class="w-9 h-9 rounded-full overflow-hidden border-2 transition shrink-0 ${i === activeIdx ? 'border-gold scale-110 shadow-lg' : 'border-white/25 opacity-60 hover:opacity-100'}">
-          <img src="${m.img}" alt="${m.title}" class="w-full h-full object-cover" />
-        </button>
-      `).join('');
-
-      lucide.createIcons();
+    function selectSub(sub) {
+      ACTIVE_SUB = sub;
+      renderWorkspace();
     }
 
     // =========================================================================
-    // WORKSPACE: SUBMENU TABS & FORM TERHUBUNG KE TiDB CLOUD
+    // RENDER TABEL & RINGKASAN STOK REAL APD
+    // =========================================================================
+    function renderSimpleTable(headers, rows) {
+      if (!rows.length) {
+        return `<div class="rounded-2xl bg-black/20 border border-white/10 p-6 text-center text-xs text-gray-400">Belum ada data tersimpan di database.</div>`;
+      }
+      return `
+        <div class="table-wrap rounded-2xl border border-white/10 bg-black/25">
+          <table class="w-full text-left text-xs min-w-[480px]">
+            <thead class="bg-white/5 text-gray-300 uppercase tracking-wider text-[10px]">
+              <tr>${headers.map(h => `<th class="px-4 py-3">${h}</th>`).join('')}</tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              ${rows.map(r => `<tr class="hover:bg-white/5 transition">${r.map(c => `<td class="px-4 py-3 text-gray-200">${c}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function calcApdRealStock() {
+      const map = {};
+      const ensure = (name) => {
+        if (!map[name]) map[name] = { nama: name, baik: 0, rusak: 0 };
+        return map[name];
+      };
+      STATE.masterApd.forEach(n => ensure(n));
+      STATE.apdStock.forEach(r => {
+        const item = ensure(r.nama_barang);
+        const jml = Number(r.jumlah || 0);
+        if (String(r.kondisi).toLowerCase() === 'rusak') item.rusak += jml;
+        else item.baik += jml;
+      });
+      STATE.apdRequest.forEach(r => {
+        const item = ensure(r.nama_barang);
+        const jml = Number(r.jumlah || 0);
+        const isRusak = String(r.kondisi).toLowerCase() === 'rusak';
+        const isPinjam = String(r.aksi).toLowerCase() === 'peminjaman';
+        if (isRusak) item.rusak += isPinjam ? -jml : jml;
+        else item.baik += isPinjam ? -jml : jml;
+      });
+      return Object.values(map);
+    }
+
+    function renderApdRealStockCard() {
+      const rows = calcApdRealStock().map(item => [
+        item.nama,
+        `<span class="text-emerald-400 font-semibold">${item.baik}</span>`,
+        `<span class="text-rose-400 font-semibold">${item.rusak}</span>`,
+        `<span class="text-gold font-bold">${item.baik + item.rusak}</span>`
+      ]);
+      return `
+        <div class="bg-black/30 p-4 rounded-2xl border border-gold/30">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-semibold text-gold flex items-center gap-2">
+              <i data-lucide="package-check" class="w-4 h-4"></i>
+              Ringkasan Stok Real APD (Saat Ini)
+            </h4>
+            <span class="text-[10px] text-gray-400 uppercase tracking-wider">Otomatis dari TiDB Cloud</span>
+          </div>
+          ${renderSimpleTable(['Nama Barang', 'Stok Baik', 'Stok Rusak', 'Total Tersedia'], rows)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // WORKSPACE 7 MODUL OPERASIONAL
     // =========================================================================
     function renderWorkspace() {
-      const mod = MODULES[activeIdx];
+      const mod = MODULES[ACTIVE_MOD_IDX];
       document.getElementById('wsTitle').textContent = mod.title;
-      document.getElementById('wsSubtitle').textContent = mod.desc;
+      document.getElementById('wsDesc').textContent = mod.desc;
 
       document.getElementById('subMenuTabs').innerHTML = mod.subs.map(s => `
-        <button onclick="setSub('${s}')"
-          class="rounded-full px-4 py-1.5 text-xs font-medium transition border ${s === activeSub ? 'bg-gold text-obsidian border-gold' : 'bg-white/5 text-gray-200 border-white/15 hover:border-gold/50'}">
+        <button onclick="selectSub('${s}')"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition ${s === ACTIVE_SUB ? 'bg-gold text-obsidian shadow' : 'bg-white/10 text-gray-200 hover:bg-white/20'}">
           ${s}
         </button>
       `).join('');
@@ -548,8 +567,10 @@
       const c = document.getElementById('workspaceContent');
       const today = new Date().toISOString().slice(0, 10);
 
-      if (mod.key === 'apd' && activeSub === 'APD Stock') {
+      // --- MODUL 1: APD ---
+      if (mod.key === 'apd' && ACTIVE_SUB === 'APD Stock') {
         c.innerHTML = `
+          ${renderApdRealStockCard()}
           <form onsubmit="return saveApdStock(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="apdTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <div class="flex gap-1.5">
@@ -569,8 +590,9 @@
             STATE.apdStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, r.kondisi])
           )}
         `;
-      } else if (mod.key === 'apd' && activeSub === 'APD Request') {
+      } else if (mod.key === 'apd' && ACTIVE_SUB === 'APD Request') {
         c.innerHTML = `
+          ${renderApdRealStockCard()}
           <form onsubmit="return saveApdReq(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="reqTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <input id="reqPeminjam" type="text" placeholder="Nama Peminjam" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
@@ -592,8 +614,9 @@
             STATE.apdRequest.map(r => [fmtDate(r.tanggal), r.nama_peminjam, r.nama_barang, r.jumlah, r.aksi, r.kondisi])
           )}
         `;
-      } else if (mod.key === 'apd' && activeSub === 'APD List') {
+      } else if (mod.key === 'apd' && ACTIVE_SUB === 'APD List') {
         c.innerHTML = `
+          ${renderApdRealStockCard()}
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
               <h4 class="text-sm font-semibold text-gold mb-3">Histori Input Stock APD</h4>
@@ -609,13 +632,13 @@
             </div>
           </div>
         `;
-      } else if (mod.key === 'apar' && activeSub === 'APAR Stock') {
+      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Stock') {
         c.innerHTML = `
           <form onsubmit="return saveAparStock(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="aparKode" type="text" placeholder="Kode APAR (manual)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="aparKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <select id="aparJenis" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
-              <option value="holder">Holder</option>
-              <option value="wheel">Wheel</option>
+              <option value="Holder">Holder</option>
+              <option value="Wheel">Wheel</option>
             </select>
             <select id="aparIsi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="Powder">Powder</option>
@@ -633,233 +656,118 @@
               <option value="terpasang">terpasang</option>
               <option value="terpakai">terpakai</option>
             </select>
-            <button type="submit" class="md:col-span-3 rounded-full bg-gold text-obsidian font-semibold py-2.5 text-xs">Simpan Stock APAR</button>
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Stock APAR</button>
           </form>
-          ${renderSimpleTable(['Kode', 'Jenis', 'Isi', 'Berat', 'Kondisi', 'Ket', 'Update By'],
+          ${renderSimpleTable(['Kode', 'Jenis', 'Isi', 'Berat', 'Kondisi', 'Keterangan', 'Update By'],
             STATE.aparStock.map(r => [r.kode_apar, r.jenis, r.isi, r.berat, r.kondisi, r.keterangan, r.update_by || '-'])
-          )}
-        `;
-      } else if (mod.key === 'p3k' && activeSub === 'P3K Stock') {
-        c.innerHTML = `
-          <form onsubmit="return saveP3kStock(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="p3kTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <select id="p3kNama" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
-              ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
-            </select>
-            <input id="p3kJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="p3kExp" type="date" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <button type="submit" class="md:col-span-4 rounded-full bg-gold text-obsidian font-semibold py-2.5 text-xs">Simpan Stock P3K</button>
-          </form>
-          ${renderSimpleTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Expired'],
-            STATE.p3kStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, fmtDate(r.expired)])
-          )}
-        `;
-      } else if (mod.key === 'permit') {
-        c.innerHTML = `
-          <form onsubmit="return savePermit(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="prmTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="prmPerusahaan" type="text" placeholder="Nama Perusahaan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="prmKerja" type="text" placeholder="Jenis Pekerjaan" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="prmJml" type="number" min="1" placeholder="Jumlah Pekerja" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="prmMasuk" type="time" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="prmKeluar" type="time" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <button type="submit" class="md:col-span-3 rounded-full bg-gold text-obsidian font-semibold py-2.5 text-xs">Simpan Safety Permit</button>
-          </form>
-          ${renderSimpleTable(['Tanggal', 'Perusahaan', 'Pekerjaan', 'Pekerja', 'Masuk', 'Keluar'],
-            STATE.safetyPermit.map(r => [fmtDate(r.tanggal), r.nama_perusahaan, r.jenis_pekerjaan, r.jumlah_pekerja, r.waktu_masuk, r.waktu_keluar])
           )}
         `;
       } else {
         c.innerHTML = `
-          <div class="bg-black/30 p-5 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h4 class="text-base font-semibold text-white">${activeSub}</h4>
-              <p class="text-xs text-gray-400 mt-1">Panel modul <strong class="text-gold">${mod.title}</strong> terhubung ke database <code>hse-safety-db</code> via <code>/api</code>.</p>
-            </div>
-            <button onclick="loadFromDatabase()" class="rounded-full bg-gold/15 border border-gold/40 text-gold px-4 py-2 text-xs hover:bg-gold hover:text-obsidian transition">
-              Muat Ulang Data
-            </button>
+          <div class="bg-black/30 p-6 rounded-2xl border border-white/10 text-center">
+            <h4 class="text-sm font-semibold text-gold mb-1">${mod.title} — ${ACTIVE_SUB}</h4>
+            <p class="text-xs text-gray-300">Terhubung ke backend <code>${API_URL}</code> (database <code>hse-safety-db</code>).</p>
           </div>
         `;
       }
-      lucide.createIcons();
-    }
 
-    function setSub(s) {
-      activeSub = s;
-      renderWorkspace();
-    }
-
-    function fmtDate(val) {
-      return val ? String(val).slice(0, 10) : '-';
-    }
-
-    function renderSimpleTable(headers, rows) {
-      if (!rows.length) {
-        return `<div class="text-center text-xs text-gray-400 py-8 bg-black/20 rounded-2xl border border-white/10">Belum ada data di tabel database TiDB Cloud.</div>`;
-      }
-      return `
-        <div class="table-scroll rounded-2xl border border-white/10">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-white/5 text-gray-300 uppercase tracking-wider text-[10px]">
-              <tr>${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${h}</th>`).join('')}</tr>
-            </thead>
-            <tbody class="divide-y divide-white/10">
-              ${rows.map(r => `<tr class="hover:bg-white/5">${r.map(c => `<td class="px-4 py-2.5 whitespace-nowrap">${c ?? '-'}</td>`).join('')}</tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
-    // AKSI SIMPAN LANGSUNG KE TiDB CLOUD
+    // AKSI SIMPAN KE TIDB CLOUD
     // =========================================================================
     async function addMasterApd() {
-      const nama = prompt('Tambah Nama Barang APD baru:');
+      const nama = prompt('Masukkan nama barang APD baru:');
       if (!nama || !nama.trim()) return;
       try {
-        await apiRequest('/table/master_apd_items', { method: 'POST', body: JSON.stringify({ nama_barang: nama.trim() }) });
-        await loadFromDatabase();
+        await apiFetch('/table/master_apd_items', {
+          method: 'POST',
+          body: JSON.stringify({ nama_barang: nama.trim() })
+        });
+        STATE.masterApd.push(nama.trim());
+        showToast('Barang APD baru ditambahkan!');
+        renderWorkspace();
       } catch (err) {
-        alert('Error: ' + err.message);
+        showToast(err.message, true);
       }
     }
 
     async function saveApdStock(e) {
       e.preventDefault();
+      const payload = {
+        tanggal: document.getElementById('apdTgl').value,
+        nama_barang: document.getElementById('apdNama').value,
+        jumlah: Number(document.getElementById('apdJml').value),
+        kondisi: document.getElementById('apdKondisi').value
+      };
       try {
-        await apiRequest('/table/apd_stock', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('apdTgl').value,
-            nama_barang: document.getElementById('apdNama').value,
-            jumlah: Number(document.getElementById('apdJml').value),
-            kondisi: document.getElementById('apdKondisi').value
-          })
-        });
-        await loadFromDatabase();
-        alert('Data Stock APD berhasil disimpan ke TiDB Cloud!');
-      } catch (err) { alert('Error: ' + err.message); }
+        await apiFetch('/table/apd_stock', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.apdStock.unshift(payload);
+        showToast('Stock APD berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
       return false;
     }
 
     async function saveApdReq(e) {
       e.preventDefault();
+      const payload = {
+        tanggal: document.getElementById('reqTgl').value,
+        nama_peminjam: document.getElementById('reqPeminjam').value.trim(),
+        nama_barang: document.getElementById('reqNama').value,
+        jumlah: Number(document.getElementById('reqJml').value),
+        aksi: document.getElementById('reqAksi').value,
+        kondisi: document.getElementById('reqKondisi').value
+      };
       try {
-        await apiRequest('/table/apd_request', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('reqTgl').value,
-            nama_peminjam: document.getElementById('reqPeminjam').value,
-            nama_barang: document.getElementById('reqNama').value,
-            jumlah: Number(document.getElementById('reqJml').value),
-            aksi: document.getElementById('reqAksi').value,
-            kondisi: document.getElementById('reqKondisi').value
-          })
-        });
-        await loadFromDatabase();
-        alert('Data APD Request berhasil disimpan ke TiDB Cloud!');
-      } catch (err) { alert('Error: ' + err.message); }
+        await apiFetch('/table/apd_request', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.apdRequest.unshift(payload);
+        showToast('Transaksi APD Request tersimpan di TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
       return false;
     }
 
     async function saveAparStock(e) {
       e.preventDefault();
+      const payload = {
+        kode_apar: document.getElementById('aparKode').value.trim(),
+        jenis: document.getElementById('aparJenis').value,
+        isi: document.getElementById('aparIsi').value,
+        berat: document.getElementById('aparBerat').value.trim(),
+        kondisi: document.getElementById('aparKondisi').value,
+        keterangan: document.getElementById('aparKet').value,
+        update_by: CURRENT_USER?.username || 'admin',
+        tanggal_update: new Date().toISOString().slice(0, 10)
+      };
       try {
-        await apiRequest('/table/apar_stock', {
-          method: 'POST',
-          body: JSON.stringify({
-            kode_apar: document.getElementById('aparKode').value,
-            jenis: document.getElementById('aparJenis').value,
-            isi: document.getElementById('aparIsi').value,
-            berat: document.getElementById('aparBerat').value,
-            kondisi: document.getElementById('aparKondisi').value,
-            keterangan: document.getElementById('aparKet').value,
-            update_by: currentUser?.username || 'admin',
-            tanggal_update: new Date().toISOString().slice(0, 10)
-          })
-        });
-        await loadFromDatabase();
-        alert('Data APAR berhasil disimpan ke TiDB Cloud!');
-      } catch (err) { alert('Error: ' + err.message); }
-      return false;
-    }
-
-    async function saveP3kStock(e) {
-      e.preventDefault();
-      try {
-        await apiRequest('/table/p3k_stock', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('p3kTgl').value,
-            nama_barang: document.getElementById('p3kNama').value,
-            jumlah: Number(document.getElementById('p3kJml').value),
-            expired: document.getElementById('p3kExp').value
-          })
-        });
-        await loadFromDatabase();
-        alert('Data P3K Stock berhasil disimpan ke TiDB Cloud!');
-      } catch (err) { alert('Error: ' + err.message); }
-      return false;
-    }
-
-    async function savePermit(e) {
-      e.preventDefault();
-      try {
-        await apiRequest('/table/safety_permit', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('prmTgl').value,
-            nama_perusahaan: document.getElementById('prmPerusahaan').value,
-            jenis_pekerjaan: document.getElementById('prmKerja').value,
-            jumlah_pekerja: Number(document.getElementById('prmJml').value),
-            waktu_masuk: document.getElementById('prmMasuk').value,
-            waktu_keluar: document.getElementById('prmKeluar').value
-          })
-        });
-        await loadFromDatabase();
-        alert('Safety Permit berhasil disimpan ke TiDB Cloud!');
-      } catch (err) { alert('Error: ' + err.message); }
-      return false;
-    }
-
-    // =========================================================================
-    // REMINDER POP-UP
-    // =========================================================================
-    function openReminderPopup() {
-      const body = document.getElementById('reminderModalBody');
-      if (!STATE.reminders.length) {
-        body.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Tidak ada jadwal reminder aktif di database saat ini.</p>`;
-      } else {
-        body.innerHTML = STATE.reminders.map(r => `
-          <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-            <p class="font-semibold text-white">${r.judul}</p>
-            <p class="text-xs text-gold mt-0.5">${r.kategori} • Target: ${fmtDate(r.tanggal_target)}</p>
-          </div>
-        `).join('');
+        await apiFetch('/table/apar_stock', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.aparStock.unshift(payload);
+        showToast('Stock APAR berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
       }
-      document.getElementById('reminderModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function closeReminderPopup() {
-      document.getElementById('reminderModal').classList.add('hidden');
+      return false;
     }
 
     // =========================================================================
-    // INISIALISASI AWAL
+    // INISIALISASI SAAT HALAMAN DIBUKA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       const saved = localStorage.getItem('hse_user');
       if (saved) {
         try {
-          currentUser = JSON.parse(saved);
-          showApp(currentUser);
-        } catch {}
-      }
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+          showApp(JSON.parse(saved));
+        } catch {
+          localStorage.removeItem('hse_user');
+        }
       }
     });
   </script>
