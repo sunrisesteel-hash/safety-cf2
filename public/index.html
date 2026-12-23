@@ -6,13 +6,10 @@
   <title>HSE Safety Pro — Command Center</title>
   <meta name="theme-color" content="#0B0D10" />
   <link rel="manifest" href="./manifest.json" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
@@ -27,87 +24,91 @@
       color: #E5E7EB;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .font-serif-display {
-      font-family: 'Playfair Display', serif;
-    }
+    .font-serif-display { font-family: 'Playfair Display', serif; }
     .bg-hero {
       background:
-        linear-gradient(135deg, rgba(9, 11, 14, 0.84) 0%, rgba(17, 22, 31, 0.78) 50%, rgba(11, 13, 16, 0.90) 100%),
-        url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        linear-gradient(135deg, rgba(9, 11, 14, 0.80) 0%, rgba(17, 22, 31, 0.72) 50%, rgba(11, 13, 16, 0.88) 100%),
+        url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+    }
+    @media (max-width: 768px) {
+      .bg-hero { background-attachment: scroll; }
+      button, input, select, textarea { min-height: 40px; }
+      .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .glass-card {
-      background: rgba(20, 24, 32, 0.72);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.3s ease;
-    }
-    .glass-card:hover {
-      border-color: rgba(216, 183, 116, 0.65);
-      transform: translateY(-4px);
+    .glass-card-dark {
+      background: rgba(15, 19, 26, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
     .gold-btn {
       background: linear-gradient(135deg, #E5C88B 0%, #D8B774 55%, #B8934A 100%);
       color: #0B0D10;
       font-weight: 700;
-      box-shadow: 0 8px 24px rgba(216, 183, 116, 0.25);
+      box-shadow: 0 8px 24px rgba(216, 183, 116, 0.28);
       transition: all 0.25s ease;
     }
-    .gold-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
+    .gold-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .gold-btn:active { transform: scale(0.98); }
+
+    /* Center-Focused Carousel Style (sesuai referensi gambar) */
+    .carousel-stage {
+      perspective: 1200px;
     }
-    .gold-btn:active {
-      transform: scale(0.98);
+    .carousel-card {
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
     }
-    @media (max-width: 768px) {
-      button, input, select {
-        min-height: 42px;
-      }
-      .safe-bottom {
-        padding-bottom: env(safe-area-inset-bottom);
-      }
+    .carousel-card.is-active {
+      transform: scale(1) translateY(0) translateZ(0);
+      opacity: 1;
+      z-index: 20;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(147, 197, 253, 0.18);
     }
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+    .carousel-card.is-side {
+      transform: scale(0.86) translateY(8px);
+      opacity: 0.72;
+      z-index: 10;
     }
-    /* Custom Scrollbar */
+    .carousel-card.is-side:hover { opacity: 0.92; transform: scale(0.9); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0B0D10; }
-    ::-webkit-scrollbar-thumb { background: rgba(216, 183, 116, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(216, 183, 116, 0.4); border-radius: 999px; }
   </style>
 </head>
-<body class="bg-hero min-h-screen antialiased">
+<body class="bg-hero min-h-screen antialiased flex flex-col">
 
   <!-- ========================== LOGIN SCREEN ========================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hero">
-    <div class="glass-panel w-full max-w-md rounded-3xl p-7 sm:p-8 shadow-2xl border border-white/20">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-7 sm:p-8 shadow-2xl border border-white/25">
       <div class="flex flex-col items-center text-center mb-7">
-        <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-xl ring-4 ring-[#D8B774]/60 mb-4">
+        <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-xl ring-4 ring-[#D8B774]/70 mb-4">
           <i data-lucide="shield-check" class="w-10 h-10 text-[#0B0D10]"></i>
         </div>
         <h1 class="font-serif-display text-3xl text-white tracking-wide">HSE SAFETY PRO</h1>
-        <p class="text-[11px] text-gray-300 mt-1.5 tracking-[0.22em] uppercase">Integrated Safety Command Center</p>
+        <p class="text-[11px] text-gray-200 mt-1.5 tracking-[0.22em] uppercase">Integrated Safety Command Center</p>
       </div>
 
       <form id="loginForm" onsubmit="return handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Username</label>
+          <label class="block text-xs uppercase tracking-wider text-gray-200 mb-1.5">Username</label>
           <input id="loginUser" type="text" required autocomplete="username" placeholder="Masukkan username"
-            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-[#D8B774] transition" />
+            class="w-full px-4 py-3 rounded-xl bg-black/45 border border-white/25 text-white placeholder-gray-400 focus:outline-none focus:border-[#D8B774]" />
         </div>
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Password</label>
+          <label class="block text-xs uppercase tracking-wider text-gray-200 mb-1.5">Password</label>
           <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Masukkan password"
-            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-[#D8B774] transition" />
+            class="w-full px-4 py-3 rounded-xl bg-black/45 border border-white/25 text-white placeholder-gray-400 focus:outline-none focus:border-[#D8B774]" />
         </div>
-        <p id="loginError" class="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2 hidden"></p>
+        <p id="loginError" class="text-xs text-rose-300 bg-rose-500/20 border border-rose-400/40 rounded-lg px-3 py-2 hidden"></p>
         <button id="loginBtn" type="submit" class="gold-btn w-full py-3.5 rounded-full flex items-center justify-center gap-2 text-sm tracking-wide uppercase mt-2">
           <span>Masuk Dashboard</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -118,82 +119,105 @@
 
   <!-- ========================== MAIN APP ========================== -->
   <div id="mainApp" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 glass-panel border-x-0 border-t-0 px-4 sm:px-6 py-3">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center ring-2 ring-[#D8B774]/70 shrink-0">
-            <i data-lucide="shield-check" class="w-5 h-5 text-[#0B0D10]"></i>
+    <!-- Top Header (Referensi: Logo bulat kiri, ikon menu vertikal kanan) -->
+    <header class="w-full px-4 sm:px-8 pt-4 pb-2">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white flex items-center justify-center ring-4 ring-[#D8B774]/70 shadow-xl shrink-0">
+              <i data-lucide="shield-check" class="w-7 h-7 sm:w-8 sm:h-8 text-[#0B0D10]"></i>
+            </div>
+            <div>
+              <h1 class="font-serif-display text-xl sm:text-2xl text-white leading-tight">HSE Safety Pro</h1>
+              <p id="headerUserInfo" class="text-[11px] text-[#D8B774] tracking-wider uppercase">Command Center</p>
+            </div>
           </div>
-          <div>
-            <h1 class="font-serif-display text-lg sm:text-xl text-white leading-tight">HSE Safety Pro</h1>
-            <p id="headerUserInfo" class="text-[11px] text-[#D8B774] tracking-wide">Command Center</p>
+          <div class="flex lg:hidden items-center gap-2">
+            <button onclick="openReminderModal()" class="p-2.5 rounded-full glass-panel text-white"><i data-lucide="bell" class="w-4 h-4"></i></button>
+            <button onclick="handleLogout()" class="p-2.5 rounded-full glass-panel text-rose-300"><i data-lucide="log-out" class="w-4 h-4"></i></button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button onclick="openReminderModal()" class="p-2.5 rounded-full glass-panel hover:border-[#D8B774]/60 text-gray-200 relative" title="Reminder Alert">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
-          </button>
-          <button onclick="handleLogout()" class="px-3.5 py-2 rounded-full glass-panel hover:border-rose-400/60 text-xs text-gray-200 hover:text-rose-300 flex items-center gap-1.5">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Keluar</span>
-          </button>
+        <!-- Baris Ikon Menu Cepat Kanan + Search Pill -->
+        <div class="flex flex-col items-stretch lg:items-end gap-3">
+          <nav class="hidden lg:flex items-center glass-panel rounded-2xl px-2 py-1.5">
+            <button onclick="focusAndOpen('apd')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="hard-hat" class="w-4 h-4"></i><span>APD</span></button>
+            <button onclick="focusAndOpen('apar')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="flame" class="w-4 h-4"></i><span>APAR</span></button>
+            <button onclick="focusAndOpen('p3k')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="briefcase-medical" class="w-4 h-4"></i><span>P3K</span></button>
+            <button onclick="focusAndOpen('permit')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="file-check-2" class="w-4 h-4"></i><span>Permit</span></button>
+            <button onclick="focusAndOpen('accident')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="alert-triangle" class="w-4 h-4"></i><span>Accident</span></button>
+            <button onclick="focusAndOpen('training')" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-white/90 text-[10px] uppercase tracking-wider"><i data-lucide="graduation-cap" class="w-4 h-4"></i><span>Training</span></button>
+            <button onclick="openReminderModal()" class="px-3 py-1.5 flex flex-col items-center gap-1 border-r border-white/15 hover:text-[#D8B774] text-amber-300 text-[10px] uppercase tracking-wider"><i data-lucide="bell" class="w-4 h-4"></i><span>Alert</span></button>
+            <button onclick="handleLogout()" class="px-3 py-1.5 flex flex-col items-center gap-1 hover:text-rose-300 text-white/80 text-[10px] uppercase tracking-wider"><i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar</span></button>
+          </nav>
+          <div class="relative w-full lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-gray-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="globalSearch" oninput="searchModule(this.value)" type="text" placeholder="Cari modul HSE (APD, APAR, P3K...)"
+              class="w-full pl-10 pr-4 py-2 rounded-full bg-black/35 backdrop-blur-md border border-white/30 text-xs text-white placeholder-gray-300 focus:outline-none focus:border-[#D8B774]" />
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Content Area -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 safe-bottom">
-      <!-- Hero Intro -->
-      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-[#D8B774] mb-1">Safety Management System</p>
-          <h2 class="font-serif-display text-2xl sm:text-4xl text-white">Pilih Modul Operasional</h2>
+    <!-- Main Hero + Center-Focused Carousel -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 sm:py-6 safe-bottom">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+        <!-- Left Copy (Referensi: Explore The World Your Way) -->
+        <div class="lg:col-span-4 text-center lg:text-left">
+          <p class="text-[11px] uppercase tracking-[0.25em] text-[#D8B774] mb-2">Health, Safety & Environment</p>
+          <h2 class="font-serif-display text-4xl sm:text-5xl text-white leading-tight mb-4">PROTECT<br/>YOUR WORK<br/>EVERY DAY</h2>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-6">Kelola APD, APAR, P3K, Safety Permit, Laporan Insiden, Training K3, dan Reminder otomatis dalam satu pusat kendali elegan.</p>
+          <button onclick="openActiveModule()" class="gold-btn px-7 py-3 rounded-full inline-flex items-center gap-2 text-xs uppercase tracking-wider">
+            <span>Buka Modul Aktif</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
         </div>
-        <div class="relative w-full sm:w-72">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="globalSearch" oninput="filterModules(this.value)" type="text" placeholder="Cari modul HSE..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-black/40 border border-white/20 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#D8B774]" />
+
+        <!-- Right Interactive Carousel Stage -->
+        <div class="lg:col-span-8">
+          <div id="carouselStage" class="carousel-stage flex items-center justify-center gap-3 sm:gap-4 min-h-[300px] sm:min-h-[340px]">
+            <!-- Diisi otomatis oleh renderCarousel() -->
+          </div>
+
+          <!-- Bottom Circular Pill Dock Selector -->
+          <div class="mt-6 flex justify-center">
+            <div class="glass-panel rounded-full px-3 py-2 flex items-center gap-2 sm:gap-3 shadow-2xl overflow-x-auto max-w-full">
+              <button onclick="shiftCarousel(-1)" class="p-1.5 rounded-full hover:bg-white/10 text-white shrink-0" title="Sebelumnya"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <div id="dockDots" class="flex items-center gap-2"></div>
+              <button onclick="shiftCarousel(1)" class="p-1.5 rounded-full hover:bg-white/10 text-white shrink-0" title="Berikutnya"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 7 Menu Cards Grid -->
-      <div id="moduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-        <!-- Diisi otomatis oleh JavaScript -->
-      </div>
-
-      <!-- Active Module Panel -->
-      <section id="modulePanel" class="glass-panel rounded-3xl p-5 sm:p-6 hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+      <!-- Panel Submenu & Form/Tabel Operasional Penuh -->
+      <section id="modulePanel" class="glass-card-dark rounded-3xl p-5 sm:p-6 shadow-2xl hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b border-white/15">
           <div>
-            <h3 id="panelTitle" class="font-serif-display text-2xl text-white">Modul</h3>
-            <p id="panelSubtitle" class="text-xs text-gray-400 mt-0.5">Kelola data operasional secara terpadu</p>
+            <h3 id="panelTitle" class="font-serif-display text-2xl sm:text-3xl text-white">Modul</h3>
+            <p id="panelSubtitle" class="text-xs text-gray-300 mt-0.5">Kelola data operasional</p>
           </div>
           <div id="panelSubmenus" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="panelContent" class="table-wrap text-sm text-gray-200"></div>
+        <div id="panelContent"></div>
       </section>
     </main>
 
-    <!-- Bottom Pill Dock (Desktop & Mobile) -->
-    <footer class="sticky bottom-3 z-20 px-4 safe-bottom pointer-events-none">
-      <div class="max-w-fit mx-auto glass-panel rounded-full px-3 py-2 flex items-center gap-1.5 sm:gap-2 shadow-2xl pointer-events-auto overflow-x-auto">
-        <button onclick="selectModule('apd')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="APD"><i data-lucide="hard-hat" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('apar')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="APAR"><i data-lucide="flame" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('p3k')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="P3K"><i data-lucide="briefcase-medical" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('permit')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="Safety Permit"><i data-lucide="file-check-2" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('accident')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="Accident"><i data-lucide="alert-triangle" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('training')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-gray-200" title="Training"><i data-lucide="graduation-cap" class="w-4 h-4"></i></button>
-        <button onclick="selectModule('reminder')" class="dock-btn p-2.5 rounded-full hover:bg-white/10 text-[#D8B774]" title="Reminder"><i data-lucide="calendar-clock" class="w-4 h-4"></i></button>
+    <!-- Footer Info Bar -->
+    <footer class="w-full bg-black/75 border-t border-white/10 px-4 sm:px-8 py-3 text-[11px] text-gray-300 safe-bottom">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <span class="flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5 text-[#D8B774]"></i> TiDB Cloud: hse-safety-db</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#D8B774]"></i> Google Drive 2-Root Bridge</span>
+        </div>
+        <span class="text-gray-400">HSE Safety Pro © 2026</span>
       </div>
     </footer>
   </div>
 
   <!-- ========================== REMINDER MODAL ========================== -->
-  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="glass-panel w-full max-w-md rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card-dark w-full max-w-md rounded-3xl p-6 max-h-[90vh] overflow-y-auto border border-[#D8B774]/40">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-serif-display text-xl text-white flex items-center gap-2">
           <i data-lucide="bell-ring" class="w-5 h-5 text-[#D8B774]"></i>
@@ -201,26 +225,14 @@
         </h3>
         <button onclick="closeReminderModal()" class="p-1.5 rounded-full hover:bg-white/10 text-gray-300"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="space-y-3 text-sm">
-        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <p class="font-semibold text-amber-300">Isi Ulang APAR</p>
-          <p class="text-xs text-gray-300 mt-0.5">Jadwal H-7 pengingat pengecekan & isi ulang tabung APAR area produksi.</p>
-        </div>
-        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-          <p class="font-semibold text-white">Safety Meeting Bulanan</p>
-          <p class="text-xs text-gray-400 mt-0.5">Pengingat otomatis H-30, H-14, H-7, H-3, dan H-1 via Pop-up & Email.</p>
-        </div>
-      </div>
+      <div id="reminderModalList" class="space-y-3 text-sm"></div>
       <button onclick="closeReminderModal()" class="gold-btn w-full mt-5 py-2.5 rounded-full text-xs uppercase tracking-wider">Tutup</button>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI BACKEND (Cloudflare Worker / Pages)
-    // =========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalfath2026'; // Samakan dengan APP_API_KEY di Cloudflare Variables
+    const API_KEY = 'rahasia12345'; // Samakan dengan APP_API_KEY di Cloudflare Variables
 
     const MODULES = [
       { id: 'apd', title: 'APD', icon: 'hard-hat', desc: 'Stock, Request & Report APD', subs: ['APD Stock', 'APD Request', 'APD List'], img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80' },
@@ -229,72 +241,261 @@
       { id: 'permit', title: 'Safety Permit', icon: 'file-check-2', desc: 'Izin Kerja & Export Laporan', subs: ['Input Permit', 'Riwayat & Export'], img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80' },
       { id: 'accident', title: 'Accident', icon: 'alert-triangle', desc: 'Laporan Insiden (Maks 3 Foto)', subs: ['Input Accident', 'Riwayat'], img: 'https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=800&q=80' },
       { id: 'training', title: 'Training', icon: 'graduation-cap', desc: 'Pelatihan K3 (Maks 4 Foto)', subs: ['Input Training', 'Riwayat'], img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80' },
-      { id: 'reminder', title: 'Reminder', icon: 'calendar-clock', desc: 'Kalender, Pop-up & Email H-30..H-1', subs: ['Kalender', 'Tambah Reminder'], img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80' }
+      { id: 'reminder', title: 'Reminder', icon: 'calendar-clock', desc: 'Kalender, Pop-up & Email H-30..H-1', subs: ['Kalender & List', 'Tambah Reminder'], img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80' }
     ];
 
-    function renderModules(list = MODULES) {
-      const grid = document.getElementById('moduleGrid');
-      grid.innerHTML = list.map(m => `
-        <button onclick="selectModule('${m.id}')" class="glass-card group relative overflow-hidden text-left rounded-2xl p-5 flex flex-col justify-between h-48">
-          <img src="${m.img}" alt="${m.title}" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500" onerror="this.style.display='none'" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/70 to-[#0B0D10]/30"></div>
-          <div class="relative z-10 flex items-start justify-between w-full mb-4">
-            <div class="w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-[#D8B774]">
-              <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+    let activeIndex = 0;
+    let currentSub = '';
+
+    // State Lokal Awal (langsung tersinkron dengan input form & siap terhubung ke API)
+    const STATE = {
+      apdItems: ['Helm Safety', 'Rompi Reflektif', 'Sepatu Safety', 'Sarung Tangan', 'Kacamata Safety'],
+      apdStock: [
+        { tanggal: '2026-12-23', nama: 'Helm Safety', jumlah: 25, kondisi: 'Baik' },
+        { tanggal: '2026-12-22', nama: 'Rompi Reflektif', jumlah: 40, kondisi: 'Baik' }
+      ],
+      apdRequest: [],
+      aparStock: [
+        { kode: 'APAR-01', jenis: 'Holder', isi: 'Powder', berat: '6 Kg', kondisi: 'Baik', ket: 'Terpasang' },
+        { kode: 'APAR-02', jenis: 'Wheel', isi: 'CO2', berat: '25 Kg', kondisi: 'Perlu Isi Ulang', ket: 'Stock' }
+      ],
+      p3kStock: [
+        { tanggal: '2026-12-23', nama: 'Kasa Steril', jumlah: 50, expired: '2028-05-01' },
+        { tanggal: '2026-12-23', nama: 'Antiseptik', jumlah: 20, expired: '2027-11-15' }
+      ],
+      permits: [],
+      accidents: [],
+      trainings: [],
+      reminders: [
+        { judul: 'Isi Ulang APAR-02', kategori: 'Isi Ulang APAR', tanggal: '2026-12-30', catatan: 'H-7 pengingat otomatis via Pop-up & Email' },
+        { judul: 'Safety Meeting Bulanan', kategori: 'Schedule Meeting', tanggal: '2027-01-05', catatan: 'Pengingat H-14, H-7, H-3, H-1' }
+      ]
+    };
+
+    function renderCarousel() {
+      const stage = document.getElementById('carouselStage');
+      const total = MODULES.length;
+      const prevIdx = (activeIndex - 1 + total) % total;
+      const nextIdx = (activeIndex + 1) % total;
+      const visible = [
+        { idx: prevIdx, role: 'is-side hidden sm:flex' },
+        { idx: activeIndex, role: 'is-active flex' },
+        { idx: nextIdx, role: 'is-side hidden sm:flex' }
+      ];
+
+      stage.innerHTML = visible.map(({ idx, role }) => {
+        const m = MODULES[idx];
+        const active = idx === activeIndex;
+        return `
+          <button onclick="${active ? `openActiveModule()` : `setActiveIndex(${idx})`}"
+            class="carousel-card ${role} relative overflow-hidden rounded-3xl border border-white/25 ${active ? 'w-72 sm:w-80 h-80 sm:h-96' : 'w-48 sm:w-52 h-64 sm:h-72'} flex-col justify-between p-5 text-left shrink-0">
+            <img src="${m.img}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/35 to-black/20"></div>
+            <div class="relative z-10 flex items-center justify-between w-full">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-black/45 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+                <i data-lucide="${m.icon}" class="w-3.5 h-3.5 text-[#D8B774]"></i> ${m.title}
+              </span>
+              <span class="text-[10px] text-gray-200 bg-black/45 px-2.5 py-1 rounded-full">${m.subs.length} menu</span>
             </div>
-            <span class="text-[10px] uppercase tracking-widest text-gray-200 bg-black/50 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full">${m.subs.length} menu</span>
-          </div>
-          <div class="relative z-10">
-            <h3 class="font-serif-display text-xl text-white drop-shadow">${m.title}</h3>
-            <p class="text-xs text-gray-200 mt-1 drop-shadow">${m.desc}</p>
-          </div>
+            <div class="relative z-10">
+              <h3 class="font-serif-display ${active ? 'text-2xl' : 'text-lg'} text-white drop-shadow">${m.title}</h3>
+              <p class="text-xs text-gray-200 mt-1 line-clamp-2 drop-shadow">${m.desc}</p>
+              ${active ? `<div class="mt-3 flex items-center justify-between text-[11px] text-[#D8B774] font-semibold"><span>0${idx + 1} / 0${total}</span><span class="inline-flex items-center gap-1">Buka <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></div>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const dock = document.getElementById('dockDots');
+      dock.innerHTML = MODULES.map((m, i) => `
+        <button onclick="setActiveIndex(${i})" title="${m.title}"
+          class="w-9 h-9 rounded-full overflow-hidden border-2 transition-all shrink-0 flex items-center justify-center ${i === activeIndex ? 'border-[#D8B774] scale-110 ring-2 ring-[#D8B774]/40' : 'border-white/25 opacity-65 hover:opacity-100'}">
+          <img src="${m.img}" alt="${m.title}" class="w-full h-full object-cover" onerror="this.remove()" />
         </button>
       `).join('');
+
       if (window.lucide) lucide.createIcons();
     }
 
-    function filterModules(q) {
-      const term = String(q || '').toLowerCase();
-      renderModules(MODULES.filter(m => m.title.toLowerCase().includes(term) || m.desc.toLowerCase().includes(term)));
+    function setActiveIndex(i) {
+      activeIndex = i;
+      renderCarousel();
     }
 
-    function selectModule(id) {
-      const mod = MODULES.find(m => m.id === id);
-      if (!mod) return;
+    function shiftCarousel(dir) {
+      activeIndex = (activeIndex + dir + MODULES.length) % MODULES.length;
+      renderCarousel();
+    }
+
+    function focusAndOpen(id) {
+      const idx = MODULES.findIndex(m => m.id === id);
+      if (idx >= 0) {
+        activeIndex = idx;
+        renderCarousel();
+        openActiveModule();
+      }
+    }
+
+    function searchModule(q) {
+      const term = String(q || '').toLowerCase().trim();
+      if (!term) return;
+      const idx = MODULES.findIndex(m => m.title.toLowerCase().includes(term) || m.desc.toLowerCase().includes(term));
+      if (idx >= 0) setActiveIndex(idx);
+    }
+
+    function openActiveModule() {
+      const mod = MODULES[activeIndex];
       const panel = document.getElementById('modulePanel');
       panel.classList.remove('hidden');
       document.getElementById('panelTitle').textContent = mod.title;
       document.getElementById('panelSubtitle').textContent = mod.desc;
-
-      const subs = document.getElementById('panelSubmenus');
-      subs.innerHTML = mod.subs.map((s, i) => `
-        <button onclick="renderSubContent('${mod.id}', '${s}')" class="px-3.5 py-1.5 rounded-full text-xs border ${i === 0 ? 'bg-[#D8B774] text-[#0B0D10] border-[#D8B774] font-semibold' : 'bg-white/5 text-gray-200 border-white/15 hover:border-[#D8B774]/60'}">
-          ${s}
-        </button>
-      `).join('');
-
-      renderSubContent(mod.id, mod.subs[0]);
+      currentSub = mod.subs[0];
+      renderSubTabs(mod);
+      renderSubView(mod.id, currentSub);
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function renderSubContent(modId, subName) {
-      const content = document.getElementById('panelContent');
-      content.innerHTML = `
-        <div class="p-4 rounded-2xl bg-black/30 border border-white/10">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <h4 class="font-semibold text-white text-base">${subName}</h4>
-            <span class="text-[11px] text-[#D8B774]">Terhubung ke API: ${API_URL}</span>
-          </div>
-          <p class="text-xs text-gray-400">Modul <strong>${subName}</strong> siap digunakan. Data akan otomatis disinkronkan dengan database <code>hse-safety-db</code> di TiDB Cloud dan Google Drive Bridge.</p>
-        </div>
-      `;
+    function renderSubTabs(mod) {
+      document.getElementById('panelSubmenus').innerHTML = mod.subs.map(s => `
+        <button onclick="switchSub('${mod.id}', '${s}')"
+          class="px-4 py-1.5 rounded-full text-xs border transition ${s === currentSub ? 'bg-[#D8B774] text-[#0B0D10] border-[#D8B774] font-bold' : 'bg-white/5 text-gray-200 border-white/20 hover:border-[#D8B774]/70'}">
+          ${s}
+        </button>
+      `).join('');
+    }
+
+    function switchSub(modId, subName) {
+      currentSub = subName;
+      const mod = MODULES.find(m => m.id === modId);
+      renderSubTabs(mod);
+      renderSubView(modId, subName);
+    }
+
+    function renderSubView(modId, subName) {
+      const el = document.getElementById('panelContent');
+      const inputCls = 'w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/20 text-sm text-white focus:outline-none focus:border-[#D8B774]';
+
+      if (modId === 'apd') {
+        if (subName === 'APD Stock') {
+          el.innerHTML = `
+            <form onsubmit="return saveApdStock(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+              <input id="apdTgl" type="date" required value="${new Date().toISOString().slice(0,10)}" class="${inputCls}" />
+              <select id="apdNama" class="${inputCls}">${STATE.apdItems.map(i => `<option value="${i}">${i}</option>`).join('')}</select>
+              <input id="apdJml" type="number" min="1" required placeholder="Jumlah" class="${inputCls}" />
+              <select id="apdKondisi" class="${inputCls}"><option>Baik</option><option>Rusak</option></select>
+              <button type="submit" class="gold-btn md:col-span-4 py-2.5 rounded-full text-xs uppercase tracking-wider">+ Simpan Stock APD</button>
+            </form>
+            <div class="table-wrap"><table class="w-full text-left text-xs"><thead class="border-b border-white/15 text-[#D8B774]"><tr><th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Nama Barang</th><th class="py-2 pr-3">Jumlah</th><th class="py-2">Kondisi</th></tr></thead><tbody>${STATE.apdStock.map(r => `<tr class="border-b border-white/5"><td class="py-2.5 pr-3">${r.tanggal}</td><td class="py-2.5 pr-3 font-medium text-white">${r.nama}</td><td class="py-2.5 pr-3">${r.jumlah}</td><td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] ${r.kondisi === 'Baik' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${r.kondisi}</span></td></tr>`).join('')}</tbody></table></div>`;
+        } else if (subName === 'APD Request') {
+          el.innerHTML = `
+            <form onsubmit="return saveApdReq(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+              <input id="reqTgl" type="date" required value="${new Date().toISOString().slice(0,10)}" class="${inputCls}" />
+              <input id="reqPeminjam" type="text" required placeholder="Nama Peminjam" class="${inputCls}" />
+              <select id="reqNama" class="${inputCls}">${STATE.apdItems.map(i => `<option value="${i}">${i}</option>`).join('')}</select>
+              <input id="reqJml" type="number" min="1" required placeholder="Jumlah" class="${inputCls}" />
+              <select id="reqAksi" class="${inputCls}"><option>Peminjaman</option><option>Pengembalian</option></select>
+              <select id="reqKondisi" class="${inputCls}"><option>Baik</option><option>Rusak</option></select>
+              <button type="submit" class="gold-btn md:col-span-3 py-2.5 rounded-full text-xs uppercase tracking-wider">Proses ${subName}</button>
+            </form>
+            <div class="table-wrap"><table class="w-full text-left text-xs"><thead class="border-b border-white/15 text-[#D8B774]"><tr><th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Peminjam</th><th class="py-2 pr-3">Barang</th><th class="py-2 pr-3">Jml</th><th class="py-2 pr-3">Aksi</th><th class="py-2">Kondisi</th></tr></thead><tbody>${STATE.apdRequest.map(r => `<tr class="border-b border-white/5"><td class="py-2.5 pr-3">${r.tanggal}</td><td class="py-2.5 pr-3 text-white">${r.peminjam}</td><td class="py-2.5 pr-3">${r.nama}</td><td class="py-2.5 pr-3">${r.jumlah}</td><td class="py-2.5 pr-3">${r.aksi}</td><td class="py-2.5">${r.kondisi}</td></tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-gray-400">Belum ada riwayat request.</td></tr>'}</tbody></table></div>`;
+        } else {
+          el.innerHTML = `<div class="table-wrap"><table class="w-full text-left text-xs"><thead class="border-b border-white/15 text-[#D8B774]"><tr><th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Nama Barang</th><th class="py-2 pr-3">Jumlah</th><th class="py-2">Kondisi</th></tr></thead><tbody>${STATE.apdStock.map(r => `<tr class="border-b border-white/5"><td class="py-2.5 pr-3">${r.tanggal}</td><td class="py-2.5 pr-3 text-white">${r.nama}</td><td class="py-2.5 pr-3">${r.jumlah}</td><td class="py-2.5">${r.kondisi}</td></tr>`).join('')}</tbody></table></div>`;
+        }
+        return;
+      }
+
+      if (modId === 'apar') {
+        el.innerHTML = `
+          <form onsubmit="return saveApar(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+            <input id="aparKode" type="text" required placeholder="Kode APAR (mis: APAR-03)" class="${inputCls}" />
+            <select id="aparJenis" class="${inputCls}"><option>Holder</option><option>Wheel</option></select>
+            <select id="aparIsi" class="${inputCls}"><option>Powder</option><option>Foam</option><option>CO2</option></select>
+            <input id="aparBerat" type="text" required placeholder="Berat (mis: 6 Kg)" class="${inputCls}" />
+            <select id="aparKondisi" class="${inputCls}"><option>Baik</option><option>Perlu Isi Ulang</option><option>Rusak</option></select>
+            <select id="aparKet" class="${inputCls}"><option>Stock</option><option>Terpasang</option><option>Terpakai</option></select>
+            <button type="submit" class="gold-btn md:col-span-3 py-2.5 rounded-full text-xs uppercase tracking-wider">Simpan Data ${subName}</button>
+          </form>
+          <div class="table-wrap"><table class="w-full text-left text-xs"><thead class="border-b border-white/15 text-[#D8B774]"><tr><th class="py-2 pr-3">Kode</th><th class="py-2 pr-3">Jenis</th><th class="py-2 pr-3">Isi</th><th class="py-2 pr-3">Berat</th><th class="py-2 pr-3">Kondisi</th><th class="py-2">Keterangan</th></tr></thead><tbody>${STATE.aparStock.map(r => `<tr class="border-b border-white/5"><td class="py-2.5 pr-3 text-white font-semibold">${r.kode}</td><td class="py-2.5 pr-3">${r.jenis}</td><td class="py-2.5 pr-3">${r.isi}</td><td class="py-2.5 pr-3">${r.berat}</td><td class="py-2.5 pr-3">${r.kondisi}</td><td class="py-2.5">${r.ket}</td></tr>`).join('')}</tbody></table></div>`;
+        return;
+      }
+
+      if (modId === 'p3k') {
+        el.innerHTML = `
+          <form onsubmit="return saveP3k(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+            <input id="p3kTgl" type="date" required value="${new Date().toISOString().slice(0,10)}" class="${inputCls}" />
+            <input id="p3kNama" type="text" required placeholder="Nama Barang P3K" class="${inputCls}" />
+            <input id="p3kJml" type="number" min="1" required placeholder="Jumlah" class="${inputCls}" />
+            <input id="p3kExp" type="date" required class="${inputCls}" />
+            <button type="submit" class="gold-btn md:col-span-4 py-2.5 rounded-full text-xs uppercase tracking-wider">+ Simpan ${subName}</button>
+          </form>
+          <div class="table-wrap"><table class="w-full text-left text-xs"><thead class="border-b border-white/15 text-[#D8B774]"><tr><th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Nama Barang</th><th class="py-2 pr-3">Jumlah</th><th class="py-2">Expired</th></tr></thead><tbody>${STATE.p3kStock.map(r => `<tr class="border-b border-white/5"><td class="py-2.5 pr-3">${r.tanggal}</td><td class="py-2.5 pr-3 text-white">${r.nama}</td><td class="py-2.5 pr-3">${r.jumlah}</td><td class="py-2.5">${r.expired}</td></tr>`).join('')}</tbody></table></div>`;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="p-4 rounded-2xl bg-black/35 border border-white/15 text-sm text-gray-200">
+          <h4 class="font-semibold text-white mb-1">${subName}</h4>
+          <p class="text-xs text-gray-300">Panel <strong>${subName}</strong> aktif dan terhubung ke endpoint <code>${API_URL}</code> (database <code>hse-safety-db</code>).</p>
+        </div>`;
+    }
+
+    function saveApdStock(e) {
+      e.preventDefault();
+      STATE.apdStock.unshift({
+        tanggal: document.getElementById('apdTgl').value,
+        nama: document.getElementById('apdNama').value,
+        jumlah: Number(document.getElementById('apdJml').value),
+        kondisi: document.getElementById('apdKondisi').value
+      });
+      renderSubView('apd', 'APD Stock');
+      return false;
+    }
+
+    function saveApdReq(e) {
+      e.preventDefault();
+      STATE.apdRequest.unshift({
+        tanggal: document.getElementById('reqTgl').value,
+        peminjam: document.getElementById('reqPeminjam').value,
+        nama: document.getElementById('reqNama').value,
+        jumlah: Number(document.getElementById('reqJml').value),
+        aksi: document.getElementById('reqAksi').value,
+        kondisi: document.getElementById('reqKondisi').value
+      });
+      renderSubView('apd', 'APD Request');
+      return false;
+    }
+
+    function saveApar(e) {
+      e.preventDefault();
+      STATE.aparStock.unshift({
+        kode: document.getElementById('aparKode').value,
+        jenis: document.getElementById('aparJenis').value,
+        isi: document.getElementById('aparIsi').value,
+        berat: document.getElementById('aparBerat').value,
+        kondisi: document.getElementById('aparKondisi').value,
+        ket: document.getElementById('aparKet').value
+      });
+      renderSubView('apar', currentSub);
+      return false;
+    }
+
+    function saveP3k(e) {
+      e.preventDefault();
+      STATE.p3kStock.unshift({
+        tanggal: document.getElementById('p3kTgl').value,
+        nama: document.getElementById('p3kNama').value,
+        jumlah: Number(document.getElementById('p3kJml').value),
+        expired: document.getElementById('p3kExp').value
+      });
+      renderSubView('p3k', currentSub);
+      return false;
     }
 
     function showApp(user) {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('headerUserInfo').textContent = `${user.full_name || user.username} • ${(user.role || 'Staff').toUpperCase()}`;
-      renderModules();
+      renderCarousel();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -312,16 +513,11 @@
       try {
         const res = await fetch(`${API_URL}/auth/login`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': API_KEY
-          },
+          headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || 'Username atau password salah.');
-        }
+        if (!res.ok || !data.success) throw new Error(data.error || 'Username atau password salah.');
         localStorage.setItem('hse_token', data.token);
         localStorage.setItem('hse_user', JSON.stringify(data.user));
         showApp(data.user);
@@ -345,6 +541,13 @@
     }
 
     function openReminderModal() {
+      document.getElementById('reminderModalList').innerHTML = STATE.reminders.map(r => `
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+          <p class="font-semibold text-amber-300">${r.judul}</p>
+          <p class="text-[11px] text-gray-300 mt-0.5">${r.kategori} • Target: ${r.tanggal}</p>
+          <p class="text-[11px] text-gray-400 mt-0.5">${r.catatan}</p>
+        </div>
+      `).join('');
       const m = document.getElementById('reminderModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -359,11 +562,7 @@
       if (window.lucide) lucide.createIcons();
       const savedUser = localStorage.getItem('hse_user');
       if (savedUser && localStorage.getItem('hse_token')) {
-        try {
-          showApp(JSON.parse(savedUser));
-        } catch (e) {
-          localStorage.removeItem('hse_user');
-        }
+        try { showApp(JSON.parse(savedUser)); } catch (e) { localStorage.removeItem('hse_user'); }
       }
     });
   </script>
