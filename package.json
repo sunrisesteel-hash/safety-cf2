@@ -1,15 +1,12 @@
 {
-"name": "hse-safety-pro-api",
+"name": "safety-cf2",
 "version": "1.0.0",
-"description": "Backend API Serverless Node.js + Express untuk Aplikasi HSE Safety Pro (TiDB Cloud + Google Drive Bridge)",
-"main": "api/index.js",
+"description": "Backend API Cloudflare Workers untuk Aplikasi HSE Safety Pro (TiDB Cloud + Google Drive Bridge)",
+"main": "src/worker.js",
 "scripts": {
-"start": "node api/index.js"
+"deploy": "wrangler deploy"
 },
 "dependencies": {
-"cors": "^2.8.5",
-"dotenv": "^16.4.5",
-"express": "^4.19.2",
-"mysql2": "^3.10.2"
+"@tidbcloud/serverless": "^0.0.10"
 }
 }
