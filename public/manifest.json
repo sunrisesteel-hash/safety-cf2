@@ -1,0 +1,16 @@
+{
+"name": "HSE Safety Pro",
+"short_name": "HSE Safety",
+"description": "Aplikasi Manajemen HSE Safety Terpadu: APD, APAR, P3K, Safety Permit, Accident, Training & Reminder.",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#0B0D10",
+"theme_color": "#0B0D10",
+"icons": [
+{
+"src": "https://cdn-icons-png.flaticon.com/512/1161/1161388.png",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}
