@@ -294,22 +294,22 @@
   </div>
 
   <!-- MODAL: KELOLA ASET UI GOOGLE DRIVE (ROOT 1) -->
-  <div id="assetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-lg rounded-3xl p-6 border border-white/20 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif-display text-xl text-white">Aset UI Google Drive (Root 1)</h3>
-        <button onclick="document.getElementById('assetModal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <p class="text-xs text-gray-300 mb-4">Upload <strong>Logo</strong>, <strong>Icon Menu</strong>, atau <strong>Background</strong> ke folder terpisah <code>ROOT_ASSETS_FOLDER_ID</code> dengan prefix otomatis (<code>AST_LOGO_</code>, <code>AST_ICON_</code>, <code>AST_BG_</code>).</p>
-      <form onsubmit="handleUploadUiAsset(event)" class="space-y-3">
-        <select id="uiAssetGroup" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/20 text-xs text-white">
-          <option value="logo">Logo (Folder: 03_UI_Logos • Prefix: AST_LOGO_)</option>
-          <option value="icon">Icon Menu (Folder: 01_UI_Icons • Prefix: AST_ICON_)</option>
-          <option value="background">Background (Folder: 02_UI_Backgrounds • Prefix: AST_BG_)</option>
-        </select>
-        <input id="uiAssetLabel" required placeholder="Label aset (misal: Background Login)" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/20 text-xs text-white" />
-        <input id="uiAssetFile" type="file" accept="image/*" required class="w-full text-xs text-gray-300" />
-        <button type="submit" class="gold-btn w-full py-2.5 rounded-full text-xs uppercase tracking-wider">Upload ke Root Assets Drive</button>
+      <form id="loginForm" onsubmit="return handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Username</label>
+          <input id="loginUser" type="text" required placeholder="Masukkan username"
+            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-[#D8B774]" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Password</label>
+          <input id="loginPass" type="password" required placeholder="Masukkan password"
+            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-[#D8B774]" />
+        </div>
+        <p id="loginError" class="text-xs text-rose-400 hidden"></p>
+        <button type="submit" class="gold-btn w-full py-3.5 rounded-full flex items-center justify-center gap-2 text-sm tracking-wide uppercase">
+          <span>Masuk Dashboard</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
       </form>
     </div>
   </div>
