@@ -198,7 +198,7 @@
     // KONFIGURASI API (100% TERHUBUNG KE CLOUDFLARE WORKER + TIDB CLOUD)
     // =========================================================================
     const API_URL = '/api';
-    const API_KEY = 'HAfidzalfath2026'; // Samakan persis dengan APP_API_KEY di Cloudflare Variables
+    const API_KEY = 'Hafidzaldath2026'; // Samakan persis dengan APP_API_KEY di Cloudflare Variables
 
     let CURRENT_USER = null;
     let ACTIVE_MOD_IDX = 0;
@@ -697,7 +697,7 @@
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Installed') {
         const lokasiOpts = STATE.lokasiApar.map(l => {
-          const val = l.nama_lokasi || l.kode_lokasi || l;
+          const val = l.lokasi || l.kode_lokasi || l;
           return `<option value="${val}">${val}</option>`;
         }).join('');
         const aparOpts = STATE.aparStock.map(a =>
@@ -766,7 +766,7 @@
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
         const lokasiOpts = STATE.lokasiApar.map(l => {
-          const val = l.nama_lokasi || l.kode_lokasi || l;
+          const val = l.lokasi || l.kode_lokasi || l;
           return `<option value="${val}">${val}</option>`;
         }).join('');
         const aparOpts = STATE.aparStock.map(a =>
