@@ -804,6 +804,59 @@
             STATE.aparUse.map(r => [fmtDate(r.tanggal), r.kode_apar, r.lokasi || '-', r.pengguna || '-', r.alasan || '-'])
           )}
         `;
+      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Stock') {
+        c.innerHTML = `
+          <form onsubmit="return saveP3kStock(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="p3kTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <div class="flex gap-1.5">
+              <select id="p3kNama" class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+                ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
+              </select>
+              <button type="button" onclick="addMasterP3k()" title="Tambah Barang P3K Baru" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
+            </div>
+            <input id="p3kJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="p3kKet" type="text" placeholder="Keterangan (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-4 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Stock P3K</button>
+          </form>
+          ${renderSimpleTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'],
+            STATE.p3kStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, r.keterangan || '-'])
+          )}
+        `;
+      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Box') {
+        c.innerHTML = `
+          <form onsubmit="return saveP3kBox(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="boxKode" type="text" placeholder="Kode Box (mis. BOX-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="boxLokasi" type="text" placeholder="Lokasi Box P3K" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="boxKet" type="text" placeholder="Keterangan (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data Box P3K</button>
+          </form>
+          ${renderSimpleTable(['Kode Box', 'Lokasi', 'Keterangan'],
+            STATE.p3kBox.map(r => [r.kode_box, r.lokasi || '-', r.keterangan || '-'])
+          )}
+        `;
+      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Use') {
+        const boxOpts = STATE.p3kBox.map(b =>
+          `<option value="${b.kode_box}">${b.kode_box} — ${b.lokasi || ''}</option>`
+        ).join('');
+        c.innerHTML = `
+          <form onsubmit="return saveP3kUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="p3kUseTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="p3kUseBox" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Box P3K --</option>
+              ${boxOpts}
+            </select>
+            <select id="p3kUseNama" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
+            </select>
+            <input id="p3kUseJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="p3kUseUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="p3kUseKet" type="text" placeholder="Keterangan / Keperluan" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Penggunaan P3K</button>
+          </form>
+          ${renderSimpleTable(['Tanggal', 'Box P3K', 'Barang', 'Jumlah', 'Pengguna', 'Keterangan'],
+            STATE.p3kUse.map(r => [fmtDate(r.tanggal), r.kode_box || '-', r.nama_barang, r.jumlah, r.pengguna || '-', r.keterangan || '-'])
+          )}
+        `;
       } else {
         c.innerHTML = `
           <div class="bg-black/30 p-6 rounded-2xl border border-white/10 text-center">
@@ -1060,6 +1113,80 @@
         await apiFetch('/table/apar_use', { method: 'POST', body: JSON.stringify(payload) });
         STATE.aparUse.unshift(payload);
         showToast('Riwayat Penggunaan APAR berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
+    async function addMasterP3k() {
+      const nama = prompt('Masukkan nama barang P3K baru:');
+      if (!nama || !nama.trim()) return;
+      try {
+        await apiFetch('/table/master_p3k_items', {
+          method: 'POST',
+          body: JSON.stringify({ nama_barang: nama.trim() })
+        });
+        STATE.masterP3k.push(nama.trim());
+        showToast('Barang P3K baru ditambahkan!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menambah barang P3K: ' + err.message, true);
+      }
+    }
+
+    async function saveP3kStock(e) {
+      e.preventDefault();
+      const payload = {
+        tanggal: document.getElementById('p3kTgl').value,
+        nama_barang: document.getElementById('p3kNama').value,
+        jumlah: Number(document.getElementById('p3kJml').value),
+        keterangan: document.getElementById('p3kKet').value.trim()
+      };
+      try {
+        await apiFetch('/table/p3k_stock', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.p3kStock.unshift(payload);
+        showToast('Stock P3K berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
+    async function saveP3kBox(e) {
+      e.preventDefault();
+      const payload = {
+        kode_box: document.getElementById('boxKode').value.trim(),
+        lokasi: document.getElementById('boxLokasi').value.trim(),
+        keterangan: document.getElementById('boxKet').value.trim()
+      };
+      try {
+        await apiFetch('/table/p3k_box', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.p3kBox.unshift(payload);
+        showToast('Data Box P3K berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
+    async function saveP3kUse(e) {
+      e.preventDefault();
+      const payload = {
+        tanggal: document.getElementById('p3kUseTgl').value,
+        kode_box: document.getElementById('p3kUseBox').value,
+        nama_barang: document.getElementById('p3kUseNama').value,
+        jumlah: Number(document.getElementById('p3kUseJml').value),
+        pengguna: document.getElementById('p3kUseUser').value.trim(),
+        keterangan: document.getElementById('p3kUseKet').value.trim()
+      };
+      try {
+        await apiFetch('/table/p3k_use', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.p3kUse.unshift(payload);
+        showToast('Riwayat Penggunaan P3K berhasil disimpan ke TiDB Cloud!');
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menyimpan: ' + err.message, true);
