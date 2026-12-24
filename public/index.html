@@ -882,24 +882,36 @@
         return;
       }
       const oldVal = sel.value;
-      const newVal = prompt(`Ubah nama lokasi APAR "${oldVal}" menjadi:`, oldVal);
-      if (!newVal || !newVal.trim() || newVal.trim() === oldVal) return;
+      const rawItem = (STATE.lokasiApar || []).find(l => (l.lokasi || l.kode_lokasi || l) === oldVal);
 
-      const trimmed = newVal.trim();
-      const rawItem = (STATE.lokasiApar || []).find(l => (l.kode_lokasi || l.lokasi || l.nama_lokasi || l) === oldVal);
+      if (!rawItem || !rawItem.id) {
+        showToast('ID data lokasi tidak ditemukan di state. Klik tombol Refresh dulu.', true);
+        return;
+      }
+
+      const oldKode = rawItem.kode_lokasi || oldVal;
+      const oldLokasi = rawItem.lokasi || oldVal;
+
+      const newKode = prompt('Ubah Kode Lokasi (kode_lokasi):', oldKode);
+      if (newKode === null || !newKode.trim()) return;
+
+      const newLokasi = prompt('Ubah Nama Lokasi (lokasi):', oldLokasi);
+      if (newLokasi === null || !newLokasi.trim()) return;
+
+      const kodeTrim = newKode.trim();
+      const lokasiTrim = newLokasi.trim();
+
       try {
-        if (rawItem && rawItem.id) {
-          await apiFetch(`/table/master_lokasi_apar/${rawItem.id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ kode_lokasi: trimmed, lokasi: trimmed })
-          });
-          rawItem.kode_lokasi = trimmed;
-          rawItem.lokasi = trimmed;
-        }
+        await apiFetch(`/table/master_lokasi_apar/${rawItem.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ kode_lokasi: kodeTrim, lokasi: lokasiTrim })
+        });
+        rawItem.kode_lokasi = kodeTrim;
+        rawItem.lokasi = lokasiTrim;
         // Perbarui lokasi di state histori lokal agar tampilan langsung sinkron
-        STATE.aparInstalled.forEach(r => { if (r.lokasi === oldVal) r.lokasi = trimmed; });
-        STATE.aparUse.forEach(r => { if (r.lokasi === oldVal) r.lokasi = trimmed; });
-        showToast(`Lokasi APAR berhasil diubah menjadi "${trimmed}"!`);
+        STATE.aparInstalled.forEach(r => { if (r.lokasi === oldVal) r.lokasi = lokasiTrim; });
+        STATE.aparUse.forEach(r => { if (r.lokasi === oldVal) r.lokasi = lokasiTrim; });
+        showToast(`Lokasi APAR berhasil diupdate ke TiDB Cloud (${kodeTrim} - ${lokasiTrim})!`);
         renderWorkspace();
       } catch (err) {
         showToast('Gagal mengubah lokasi: ' + err.message, true);
