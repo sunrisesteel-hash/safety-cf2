@@ -709,6 +709,9 @@
                 <option value="">-- Pilih Lokasi --</option>
                 ${lokasiOpts}
               </select>
+              <button type="button" onclick="editMasterLokasiApar('instLokasi')" title="Edit Lokasi APAR" class="px-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold flex items-center justify-center">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               <button type="button" onclick="addMasterLokasiApar()" title="Tambah Lokasi APAR" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
             </div>
             <select id="instKondisi" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
@@ -763,6 +766,9 @@
                 <option value="">-- Pilih Lokasi --</option>
                 ${lokasiOpts}
               </select>
+              <button type="button" onclick="editMasterLokasiApar('useLokasi')" title="Edit Lokasi APAR" class="px-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold flex items-center justify-center">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               <button type="button" onclick="addMasterLokasiApar()" title="Tambah Lokasi APAR" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
             </div>
             <input id="useUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
@@ -851,23 +857,35 @@
       }
     }
 
-    async function saveApdStock(e) {
-      e.preventDefault();
-      const payload = {
-        tanggal: document.getElementById('apdTgl').value,
-        nama_barang: document.getElementById('apdNama').value,
-        jumlah: Number(document.getElementById('apdJml').value),
-        kondisi: document.getElementById('apdKondisi').value
-      };
+    async function editMasterLokasiApar(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel || !sel.value) {
+        showToast('Pilih lokasi yang ingin diubah terlebih dahulu.', true);
+        return;
+      }
+      const oldVal = sel.value;
+      const newVal = prompt(`Ubah nama lokasi APAR "${oldVal}" menjadi:`, oldVal);
+      if (!newVal || !newVal.trim() || newVal.trim() === oldVal) return;
+
+      const trimmed = newVal.trim();
+      const rawItem = (STATE.lokasiApar || []).find(l => (l.nama_lokasi || l.kode_lokasi || l) === oldVal);
       try {
-        await apiFetch('/table/apd_stock', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.apdStock.unshift(payload);
-        showToast('Stock APD berhasil disimpan ke TiDB Cloud!');
+        if (rawItem && rawItem.id) {
+          await apiFetch(`/table/master_lokasi_apar/${rawItem.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ kode_lokasi: trimmed, nama_lokasi: trimmed })
+          });
+          rawItem.kode_lokasi = trimmed;
+          rawItem.nama_lokasi = trimmed;
+        }
+        // Perbarui lokasi di state histori lokal agar tampilan langsung sinkron
+        STATE.aparInstalled.forEach(r => { if (r.lokasi === oldVal) r.lokasi = trimmed; });
+        STATE.aparUse.forEach(r => { if (r.lokasi === oldVal) r.lokasi = trimmed; });
+        showToast(`Lokasi APAR berhasil diubah menjadi "${trimmed}"!`);
         renderWorkspace();
       } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, true);
+        showToast('Gagal mengubah lokasi: ' + err.message, true);
       }
-      return false;
     }
 
     async function saveApdReq(e) {
