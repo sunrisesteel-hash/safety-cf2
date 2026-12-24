@@ -1001,7 +1001,6 @@
         tanggal: document.getElementById('instTgl').value,
         kode_apar: document.getElementById('instKode').value.trim(),
         kode_lokasi: kodeLokasiVal,
-        kondisi: document.getElementById('instKondisi').value,
         keterangan: document.getElementById('instKet').value.trim(),
         update_by: CURRENT_USER?.username || 'admin'
       };
