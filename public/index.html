@@ -883,7 +883,7 @@
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan P3K</button>
           </form>
           ${renderSimpleTable(['Tanggal', 'Kode Box', 'Nama Barang', 'Jumlah', 'Pengguna', 'Keterangan'],
-            STATE.p3kUse.map(r => [fmtDate(r.tanggal), r.kode_box || '-', r.nama_barang || '-', r.jumlah || 0, r.pengguna || '-', r.keterangan || '-'])
+            STATE.p3kUse.map(r => [fmtDate(r.tanggal), r.kode_box || '-', r.nama_barang || '-', r.jumlah || 0, r.nama_pengguna || r.pengguna || '-', r.keterangan || '-'])
           )}
         `;
       } else if (mod.key === 'reminder' && ACTIVE_SUB === 'Daftar Reminder') {
@@ -1282,7 +1282,7 @@
         kode_box: document.getElementById('p3kUseBox').value,
         nama_barang: document.getElementById('p3kUseNama').value,
         jumlah: Number(document.getElementById('p3kUseJml').value),
-        pengguna: document.getElementById('p3kUseUser').value.trim(),
+        nama_pengguna: document.getElementById('p3kUseUser').value.trim(),
         keterangan: document.getElementById('p3kUseKet').value.trim()
       };
       try {
