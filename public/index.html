@@ -275,6 +275,7 @@
       aparUse: [],
       lokasiApar: [],
       masterP3k: ['Plester', 'Perban Steril', 'Betadine'],
+      masterP3kRaw: [],
       p3kStock: [],
       p3kBox: [],
       p3kUse: [],
@@ -337,6 +338,7 @@
         STATE.aparUse = d.aparUse || [];
         STATE.lokasiApar = d.lokasiApar || [];
         if (Array.isArray(d.masterP3k) && d.masterP3k.length) {
+          STATE.masterP3kRaw = d.masterP3k;
           STATE.masterP3k = d.masterP3k.map(x => x.nama_barang || x);
         }
         STATE.p3kStock = d.p3kStock || [];
@@ -812,6 +814,9 @@
               <select id="p3kNama" class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
                 ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
               </select>
+              <button type="button" onclick="editMasterP3k()" title="Edit Nama Barang P3K" class="px-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold flex items-center justify-center">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               <button type="button" onclick="addMasterP3k()" title="Tambah Barang P3K Baru" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
             </div>
             <input id="p3kJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
@@ -1123,16 +1128,49 @@
     async function addMasterP3k() {
       const nama = prompt('Masukkan nama barang P3K baru:');
       if (!nama || !nama.trim()) return;
+      const trimmed = nama.trim();
       try {
-        await apiFetch('/table/master_p3k_items', {
+        const res = await apiFetch('/table/master_p3k_items', {
           method: 'POST',
-          body: JSON.stringify({ nama_barang: nama.trim() })
+          body: JSON.stringify({ nama_barang: trimmed })
         });
-        STATE.masterP3k.push(nama.trim());
+        STATE.masterP3k.push(trimmed);
+        STATE.masterP3kRaw.push({ id: res.id, nama_barang: trimmed });
         showToast('Barang P3K baru ditambahkan!');
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menambah barang P3K: ' + err.message, true);
+      }
+    }
+
+    async function editMasterP3k() {
+      const sel = document.getElementById('p3kNama');
+      if (!sel || !sel.value) return;
+      const oldName = sel.value;
+      const newName = prompt(`Ubah nama barang P3K "${oldName}" menjadi:`, oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+
+      const trimmed = newName.trim();
+      const rawItem = (STATE.masterP3kRaw || []).find(x => (x.nama_barang || x) === oldName);
+      try {
+        if (rawItem && rawItem.id) {
+          await apiFetch(`/table/master_p3k_items/${rawItem.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ nama_barang: trimmed })
+          });
+          rawItem.nama_barang = trimmed;
+        } else {
+          showToast('ID barang P3K tidak ditemukan. Klik tombol Refresh dulu.', true);
+          return;
+        }
+        const idx = STATE.masterP3k.indexOf(oldName);
+        if (idx !== -1) STATE.masterP3k[idx] = trimmed;
+        STATE.p3kStock.forEach(r => { if (r.nama_barang === oldName) r.nama_barang = trimmed; });
+        STATE.p3kUse.forEach(r => { if (r.nama_barang === oldName) r.nama_barang = trimmed; });
+        showToast(`Nama barang P3K berhasil diubah menjadi "${trimmed}"!`);
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal mengubah nama barang P3K: ' + err.message, true);
       }
     }
 
