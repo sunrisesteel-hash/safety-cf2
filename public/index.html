@@ -619,8 +619,8 @@
             </select>
             <button type="submit" class="md:col-span-4 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Stock APD ke Database</button>
           </form>
-          ${renderSimpleTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Kondisi'],
-            STATE.apdStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, r.kondisi])
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi'],
+            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.kode_lokasi || r.lokasi || '-'])
           )}
         `;
       } else if (mod.key === 'apd' && ACTIVE_SUB === 'APD Request') {
@@ -722,8 +722,13 @@
             </div>
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data APAR Terpasang</button>
           </form>
-          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Update By'],
-            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.kode_lokasi || r.lokasi || '-', r.update_by || '-'])
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Kode Lokasi', 'Nama Lokasi', 'Update By'],
+            STATE.aparInstalled.map(r => {
+              const kode = r.kode_lokasi || r.lokasi || '-';
+              const master = (STATE.lokasiApar || []).find(l => String(l.kode_lokasi) === String(kode) || String(l.lokasi) === String(kode));
+              const namaLokasi = master ? (master.lokasi || '-') : '-';
+              return [fmtDate(r.tanggal), r.kode_apar, kode, namaLokasi, r.update_by || '-'];
+            })
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
@@ -994,8 +999,7 @@
       const payload = {
         tanggal: document.getElementById('instTgl').value,
         kode_apar: document.getElementById('instKode').value.trim(),
-        kode_lokasi: kodeLokasiVal,
-        update_by: CURRENT_USER?.username || 'admin'
+        kode_lokasi: kodeLokasiVal
       };
       try {
         await apiFetch('/table/apar_installed', { method: 'POST', body: JSON.stringify(payload) });
