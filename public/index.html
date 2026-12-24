@@ -700,10 +700,16 @@
           const val = l.nama_lokasi || l.kode_lokasi || l;
           return `<option value="${val}">${val}</option>`;
         }).join('');
+        const aparOpts = STATE.aparStock.map(a =>
+          `<option value="${a.kode_apar}">${a.kode_apar} — ${a.jenis || ''} ${a.isi || ''} (${a.berat || ''})</option>`
+        ).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparInstalled(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="instTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="instKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="instKode" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Kode APAR (dari Stock) --</option>
+              ${aparOpts}
+            </select>
             <div class="flex gap-1.5">
               <select id="instLokasi" required class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
                 <option value="">-- Pilih Lokasi --</option>
@@ -727,10 +733,16 @@
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
+        const aparOpts = STATE.aparStock.map(a =>
+          `<option value="${a.kode_apar}">${a.kode_apar} — ${a.jenis || ''} ${a.isi || ''} (${a.berat || ''})</option>`
+        ).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparCheck(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="chkTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="chkKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="chkKode" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Kode APAR (dari Stock) --</option>
+              ${aparOpts}
+            </select>
             <select id="chkTekanan" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="Hijau (Normal)">Tekanan: Hijau (Normal)</option>
               <option value="Kuning (Rendah)">Tekanan: Kuning (Rendah)</option>
@@ -757,10 +769,16 @@
           const val = l.nama_lokasi || l.kode_lokasi || l;
           return `<option value="${val}">${val}</option>`;
         }).join('');
+        const aparOpts = STATE.aparStock.map(a =>
+          `<option value="${a.kode_apar}">${a.kode_apar} — ${a.jenis || ''} ${a.isi || ''} (${a.berat || ''})</option>`
+        ).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="useTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="useKode" type="text" placeholder="Kode APAR (mis. APAR-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="useKode" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Kode APAR (dari Stock) --</option>
+              ${aparOpts}
+            </select>
             <div class="flex gap-1.5">
               <select id="useLokasi" required class="flex-1 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
                 <option value="">-- Pilih Lokasi --</option>
