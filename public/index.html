@@ -190,7 +190,7 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-5 right-5 z-50 glass rounded-2xl px-4 py-3 text-xs text-white border border-gold/40 shadow-2xl"></div>
+  <div id="toast" class="hidden fixed top-5 right-5 z-[100] glass rounded-2xl px-4 py-3 text-xs text-white border border-gold/40 shadow-2xl"></div>
 
   <!-- MODAL ISI BOX P3K -->
   <div id="p3kBoxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
@@ -314,10 +314,10 @@
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
-      el.className = `fixed top-5 right-5 z-50 glass rounded-2xl px-4 py-3 text-xs shadow-2xl border ${isError ? 'border-rose-400/60 text-rose-200 bg-rose-950/70' : 'border-gold/50 text-white'}`;
+      el.className = `fixed top-5 right-5 z-[100] glass rounded-2xl px-4 py-3 text-xs shadow-2xl border ${isError ? 'border-rose-400/60 text-rose-200 bg-rose-950/90' : 'border-gold/50 text-white'}`;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
     async function apiFetch(endpoint, options = {}) {
@@ -445,14 +445,32 @@
     function renderCarousel() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const track = document.getElementById('carouselTrack');
-      const filtered = MODULES.map((m, idx) => ({ m, idx }))
-        .filter(({ m }) => !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
 
-      track.innerHTML = filtered.map(({ m, idx }) => {
-        const active = idx === ACTIVE_MODULE_INDEX;
+      let itemsToRender = [];
+      if (q) {
+        itemsToRender = MODULES.map((m, idx) => ({ m, idx, offset: idx === ACTIVE_MODULE_INDEX ? 0 : 1 }))
+          .filter(({ m }) => m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+      } else {
+        // Center-Focused Circular Carousel: 2 kiri, 1 aktif di tengah, 2 kanan (muter terus)
+        const total = MODULES.length;
+        for (let offset = -2; offset <= 2; offset++) {
+          const idx = (ACTIVE_MODULE_INDEX + offset + total) % total;
+          itemsToRender.push({ m: MODULES[idx], idx, offset });
+        }
+      }
+
+      track.innerHTML = itemsToRender.map(({ m, idx, offset }) => {
+        const active = offset === 0;
+        const absOff = Math.abs(offset);
+        const sizeCls = active
+          ? 'border-gold w-56 sm:w-64 h-64 sm:h-72 opacity-100 scale-100 shadow-2xl z-10'
+          : absOff === 1
+            ? 'border-white/20 w-44 sm:w-48 h-52 sm:h-56 opacity-70 hover:opacity-95'
+            : 'border-white/10 w-36 sm:w-40 h-44 sm:h-48 opacity-40 hover:opacity-75 hidden md:block';
+
         return `
           <div onclick="selectModule(${idx})"
-            class="carousel-card cursor-pointer shrink-0 relative overflow-hidden rounded-3xl border ${active ? 'border-gold w-56 sm:w-64 h-64 sm:h-72 opacity-100 scale-100 shadow-2xl' : 'border-white/15 w-44 sm:w-48 h-52 sm:h-56 opacity-60 hover:opacity-90'}">
+            class="carousel-card cursor-pointer shrink-0 relative overflow-hidden rounded-3xl border ${sizeCls}">
             <img src="${esc(m.image)}" alt="${esc(m.title)}" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
             <div class="absolute top-3 left-3 w-9 h-9 rounded-xl glass flex items-center justify-center text-gold">
@@ -1159,18 +1177,21 @@
 
     async function saveP3kBoxItem(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const origText = btn ? btn.textContent : '';
       const kodeBox = document.getElementById('p3kBoxModalKode').value;
       const namaBarang = document.getElementById('p3kBoxModalItem').value;
       const qty = Number(document.getElementById('p3kBoxModalQty').value || 0);
 
-      if (!namaBarang) return showToast('Pilih barang P3K terlebih dahulu.', true);
-      if (qty <= 0) return showToast('Jumlah harus lebih dari 0.', true);
+      if (!namaBarang) return showToast('Pilih barang P3K terlebih dahulu.', true), false;
+      if (qty <= 0) return showToast('Jumlah harus lebih dari 0.', true), false;
 
       const sisaStok = Number(getP3kStockMap()[namaBarang] || 0);
-      if (sisaStok <= 0) return showToast('Stok tidak tersedia!', true);
-      if (qty > sisaStok) return showToast(`Stok tidak mencukupi! Sisa stok ${namaBarang}: ${sisaStok}`, true);
+      if (sisaStok <= 0) return showToast('Stok tidak tersedia!', true), false;
+      if (qty > sisaStok) return showToast(`Stok tidak mencukupi! Sisa stok ${namaBarang}: ${sisaStok}`, true), false;
 
       try {
+        if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
         await apiFetch('/table/p3k_box_items', {
           method: 'POST',
           body: JSON.stringify({ kode_box: kodeBox, nama_barang: namaBarang, jumlah: qty })
@@ -1190,6 +1211,8 @@
         openP3kBoxModal(kodeBox, lok);
       } catch (err) {
         showToast('Gagal menyimpan isi box: ' + err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
       }
       return false;
     }
