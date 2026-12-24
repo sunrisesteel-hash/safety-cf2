@@ -720,11 +720,10 @@
               </button>
               <button type="button" onclick="addMasterLokasiApar()" title="Tambah Lokasi APAR" class="px-3 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-xs font-bold">+</button>
             </div>
-            <input id="instKet" type="text" placeholder="Keterangan tambahan (opsional)" class="md:col-span-3 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data APAR Terpasang</button>
           </form>
-          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Keterangan', 'Update By'],
-            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.kode_lokasi || r.lokasi || '-', r.keterangan || '-', r.update_by || '-'])
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Update By'],
+            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.kode_lokasi || r.lokasi || '-', r.update_by || '-'])
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
@@ -996,7 +995,6 @@
         tanggal: document.getElementById('instTgl').value,
         kode_apar: document.getElementById('instKode').value.trim(),
         kode_lokasi: kodeLokasiVal,
-        keterangan: document.getElementById('instKet').value.trim(),
         update_by: CURRENT_USER?.username || 'admin'
       };
       try {
