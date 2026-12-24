@@ -735,12 +735,20 @@
         const aparOpts = STATE.aparStock.map(a =>
           `<option value="${a.kode_apar}">${a.kode_apar} — ${a.jenis || ''} ${a.isi || ''} (${a.berat || ''})</option>`
         ).join('');
+        const lokasiOpts = STATE.lokasiApar.map(l => {
+          const val = l.lokasi || l.kode_lokasi || l;
+          return `<option value="${val}">${val}</option>`;
+        }).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparCheck(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
             <input id="chkTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <select id="chkKode" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="">-- Pilih Kode APAR (dari Stock) --</option>
               ${aparOpts}
+            </select>
+            <select id="chkLokasi" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Lokasi --</option>
+              ${lokasiOpts}
             </select>
             <select id="chkTekanan" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="Hijau (Normal)">Tekanan: Hijau (Normal)</option>
@@ -756,11 +764,11 @@
               <option value="Perlu Perbaikan">Hasil: Perlu Perbaikan</option>
               <option value="Rusak">Hasil: Rusak</option>
             </select>
-            <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="md:col-span-3 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Hasil Inspeksi APAR</button>
           </form>
-          ${renderSimpleTable(['Tanggal Cek', 'Kode APAR', 'Tekanan', 'Segel/Pin', 'Hasil', 'Catatan', 'Inspector'],
-            STATE.aparCheck.map(r => [fmtDate(r.tanggal_cek), r.kode_apar, r.tekanan || '-', r.segel || '-', r.kondisi || '-', r.catatan || '-', r.inspector || '-'])
+          ${renderSimpleTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Segel/Pin', 'Hasil', 'Catatan', 'Inspector'],
+            STATE.aparCheck.map(r => [fmtDate(r.tanggal_cek), r.kode_apar, r.lokasi || '-', r.tekanan || '-', r.segel || '-', r.kondisi || '-', r.catatan || '-', r.inspector || '-'])
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
@@ -1014,14 +1022,19 @@
 
     async function saveAparCheck(e) {
       e.preventDefault();
+      const kodeApar = document.getElementById('chkKode').value.trim();
+      const lokasiName = document.getElementById('chkLokasi').value.trim();
+      const inspectorName = CURRENT_USER?.username || 'admin';
+
       const payload = {
         tanggal_cek: document.getElementById('chkTgl').value,
-        kode_apar: document.getElementById('chkKode').value.trim(),
+        kode_apar: kodeApar,
+        lokasi: lokasiName,
         tekanan: document.getElementById('chkTekanan').value,
         segel: document.getElementById('chkSegel').value,
         kondisi: document.getElementById('chkKondisi').value,
         catatan: document.getElementById('chkCatatan').value.trim(),
-        inspector: CURRENT_USER?.username || 'admin'
+        inspector: inspectorName
       };
       try {
         await apiFetch('/table/apar_check', { method: 'POST', body: JSON.stringify(payload) });
