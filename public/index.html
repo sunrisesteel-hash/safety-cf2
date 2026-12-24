@@ -729,7 +729,7 @@
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data APAR Terpasang</button>
           </form>
           ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Kondisi', 'Keterangan', 'Update By'],
-            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.lokasi, r.kondisi || '-', r.keterangan || '-', r.update_by || '-'])
+            STATE.aparInstalled.map(r => [fmtDate(r.tanggal), r.kode_apar, r.kode_lokasi || r.lokasi || '-', r.kondisi || '-', r.keterangan || '-', r.update_by || '-'])
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
@@ -859,16 +859,21 @@
     }
 
     async function addMasterLokasiApar() {
-      const kode = prompt('Masukkan Kode / Nama Lokasi APAR baru (mis. LOK-01 atau Gudang A):');
-      if (!kode || !kode.trim()) return;
-      const val = kode.trim();
+      const kode = prompt('Masukkan Kode Lokasi (kode_lokasi), mis. LOK-01:');
+      if (kode === null || !kode.trim()) return;
+
+      const lokasi = prompt('Masukkan Nama Lokasi (lokasi), mis. Gudang A:');
+      if (lokasi === null || !lokasi.trim()) return;
+
+      const kodeTrim = kode.trim();
+      const lokasiTrim = lokasi.trim();
       try {
         const res = await apiFetch('/table/master_lokasi_apar', {
           method: 'POST',
-          body: JSON.stringify({ kode_lokasi: val, lokasi: val })
+          body: JSON.stringify({ kode_lokasi: kodeTrim, lokasi: lokasiTrim })
         });
-        STATE.lokasiApar.push({ id: res.id, kode_lokasi: val, lokasi: val });
-        showToast(`Lokasi APAR "${val}" ditambahkan!`);
+        STATE.lokasiApar.push({ id: res.id, kode_lokasi: kodeTrim, lokasi: lokasiTrim });
+        showToast(`Lokasi APAR "${kodeTrim} - ${lokasiTrim}" ditambahkan!`);
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menambah lokasi: ' + err.message, true);
@@ -988,10 +993,14 @@
 
     async function saveAparInstalled(e) {
       e.preventDefault();
+      const selectedLokasi = document.getElementById('instLokasi').value.trim();
+      const matched = (STATE.lokasiApar || []).find(l => (l.lokasi || l.kode_lokasi || l) === selectedLokasi);
+      const kodeLokasiVal = (matched && matched.kode_lokasi) ? matched.kode_lokasi : selectedLokasi;
+
       const payload = {
         tanggal: document.getElementById('instTgl').value,
         kode_apar: document.getElementById('instKode').value.trim(),
-        lokasi: document.getElementById('instLokasi').value.trim(),
+        kode_lokasi: kodeLokasiVal,
         kondisi: document.getElementById('instKondisi').value,
         keterangan: document.getElementById('instKet').value.trim(),
         update_by: CURRENT_USER?.username || 'admin'
