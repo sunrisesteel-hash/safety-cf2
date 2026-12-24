@@ -743,7 +743,7 @@
         }).join('');
         c.innerHTML = `
           <form onsubmit="return saveAparCheck(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="chkTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="chkTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" title="Tanggal Cek" />
             <select id="chkKode" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
               <option value="">-- Pilih Kode APAR (dari Stock) --</option>
               ${aparOpts}
@@ -766,11 +766,23 @@
               <option value="Perlu Perbaikan">Hasil: Perlu Perbaikan</option>
               <option value="Rusak">Hasil: Rusak</option>
             </select>
-            <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="md:col-span-3 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <div class="flex flex-col gap-1">
+              <label for="chkExpired" class="text-[10px] uppercase tracking-wider text-gray-400 px-1">Tanggal Expired</label>
+              <input id="chkExpired" type="date" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            </div>
+            <div class="md:col-span-2 flex flex-col gap-1">
+              <label for="chkCatatan" class="text-[10px] uppercase tracking-wider text-gray-400 px-1">Catatan Inspeksi</label>
+              <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            </div>
             <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Hasil Inspeksi APAR</button>
           </form>
-          ${renderSimpleTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Segel/Pin', 'Hasil', 'Catatan', 'Inspector'],
-            STATE.aparCheck.map(r => [fmtDate(r.tanggal_cek), r.kode_apar, r.lokasi || '-', r.tekanan || '-', r.segel || '-', r.kondisi || '-', r.catatan || '-', r.inspector || '-'])
+          ${renderSimpleTable(['Tanggal Cek', 'Tgl Expired', 'Kode APAR', 'Lokasi', 'Tekanan', 'Segel/Pin', 'Hasil', 'Catatan', 'Inspector'],
+            STATE.aparCheck.map(r => {
+              const exp = fmtDate(r.tgl_expired);
+              const isExp = r.tgl_expired && exp <= today;
+              const expBadge = exp === '-' ? '-' : `<span class="${isExp ? 'text-rose-400 font-semibold' : 'text-emerald-400'}">${exp}${isExp ? ' (EXPIRED)' : ''}</span>`;
+              return [fmtDate(r.tanggal_cek), expBadge, r.kode_apar, r.lokasi || '-', r.tekanan || '-', r.segel || '-', r.kondisi || '-', r.catatan || '-', r.inspector || '-'];
+            })
           )}
         `;
       } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
@@ -827,40 +839,41 @@
             STATE.p3kStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, r.keterangan || '-'])
           )}
         `;
-      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Box') {
+      } else if (mod.key === 'reminder' && ACTIVE_SUB === 'Daftar Reminder') {
+        const nowMs = new Date(today).getTime();
+        const expiredAparRows = STATE.aparCheck
+          .filter(r => r.tgl_expired && fmtDate(r.tgl_expired) <= today)
+          .map(r => {
+            const expStr = fmtDate(r.tgl_expired);
+            return [
+              '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-semibold">APAR EXPIRED</span>',
+              `APAR ${r.kode_apar}`,
+              r.lokasi || '-',
+              `<span class="text-rose-400 font-semibold">${expStr}</span>`,
+              r.catatan || 'Segera lakukan isi ulang / penggantian APAR.'
+            ];
+          });
+        const dbRemRows = STATE.reminders.map(r => {
+          const target = fmtDate(r.tanggal_target);
+          const diffDays = r.tanggal_target ? Math.ceil((new Date(target).getTime() - nowMs) / 86400000) : null;
+          const status = diffDays === null ? '-' : (diffDays <= 0 ? `<span class="text-rose-400 font-semibold">${target} (EXPIRED)</span>` : `${target} (H-${diffDays})`);
+          return [
+            r.kategori || 'Reminder',
+            r.judul || '-',
+            r.lokasi || '-',
+            status,
+            r.keterangan || '-'
+          ];
+        });
         c.innerHTML = `
-          <form onsubmit="return saveP3kBox(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="boxKode" type="text" placeholder="Kode Box (mis. BOX-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="boxLokasi" type="text" placeholder="Lokasi Box P3K" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="boxKet" type="text" placeholder="Keterangan (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data Box P3K</button>
-          </form>
-          ${renderSimpleTable(['Kode Box', 'Lokasi', 'Keterangan'],
-            STATE.p3kBox.map(r => [r.kode_box, r.lokasi || '-', r.keterangan || '-'])
-          )}
-        `;
-      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Use') {
-        const boxOpts = STATE.p3kBox.map(b =>
-          `<option value="${b.kode_box}">${b.kode_box} — ${b.lokasi || ''}</option>`
-        ).join('');
-        c.innerHTML = `
-          <form onsubmit="return saveP3kUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
-            <input id="p3kUseTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <select id="p3kUseBox" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
-              <option value="">-- Pilih Box P3K --</option>
-              ${boxOpts}
-            </select>
-            <select id="p3kUseNama" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
-              ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
-            </select>
-            <input id="p3kUseJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="p3kUseUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <input id="p3kUseKet" type="text" placeholder="Keterangan / Keperluan" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Penggunaan P3K</button>
-          </form>
-          ${renderSimpleTable(['Tanggal', 'Box P3K', 'Barang', 'Jumlah', 'Pengguna', 'Keterangan'],
-            STATE.p3kUse.map(r => [fmtDate(r.tanggal), r.kode_box || '-', r.nama_barang, r.jumlah, r.pengguna || '-', r.keterangan || '-'])
-          )}
+          <div class="bg-black/30 p-4 rounded-2xl border border-rose-500/30">
+            <h4 class="text-sm font-semibold text-rose-300 mb-3">Peringatan APAR Expired (Otomatis dari APAR Check)</h4>
+            ${renderSimpleTable(['Status', 'Kode APAR', 'Lokasi', 'Tgl Expired', 'Keterangan'], expiredAparRows)}
+          </div>
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
+            <h4 class="text-sm font-semibold text-gold mb-3">Daftar Reminder Terjadwal</h4>
+            ${renderSimpleTable(['Kategori', 'Judul', 'Lokasi', 'Tanggal Target', 'Keterangan'], dbRemRows)}
+          </div>
         `;
       } else {
         c.innerHTML = `
@@ -1086,6 +1099,7 @@
 
       const payload = {
         tanggal_cek: document.getElementById('chkTgl').value,
+        tgl_expired: document.getElementById('chkExpired').value,
         kode_apar: kodeApar,
         lokasi: lokasiName,
         tekanan: document.getElementById('chkTekanan').value,
