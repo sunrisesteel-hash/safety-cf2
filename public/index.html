@@ -870,6 +870,74 @@
       return false;
     }
 
+    async function saveApdReq(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById('reqTgl').value;
+      const nama_peminjam = document.getElementById('reqPeminjam').value.trim();
+      const nama_barang = document.getElementById('reqNama').value;
+      const jumlah = Number(document.getElementById('reqJml').value);
+      const aksi = document.getElementById('reqAksi').value;
+      let kondisi = document.getElementById('reqKondisi').value;
+
+      if (!jumlah || jumlah <= 0) {
+        showToast('Jumlah harus lebih dari 0.', true);
+        return false;
+      }
+
+      if (aksi === 'Peminjaman') {
+        const stock = getApdItemStock(nama_barang);
+        if (kondisi === 'Baik' && stock.baik < jumlah) {
+          if (stock.rusak >= jumlah) {
+            const ok = confirm(`Stok Baik tidak mencukupi (tersedia ${stock.baik}).\nTersedia ${stock.rusak} stok Rusak.\nApakah Anda ingin mengambil dari Stok Rusak?`);
+            if (!ok) {
+              showToast('Transaksi dibatalkan. Stok Baik tidak mencukupi.', true);
+              return false;
+            }
+            kondisi = 'Rusak';
+          } else {
+            showToast(`Stok kosong / tidak mencukupi! (Baik: ${stock.baik}, Rusak: ${stock.rusak})`, true);
+            return false;
+          }
+        } else if (kondisi === 'Rusak' && stock.rusak < jumlah) {
+          showToast(`Stok Rusak kosong / tidak mencukupi! (Tersedia: ${stock.rusak})`, true);
+          return false;
+        }
+      }
+
+      const payload = { tanggal, nama_peminjam, nama_barang, jumlah, aksi, kondisi };
+      try {
+        await apiFetch('/table/apd_request', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.apdRequest.unshift(payload);
+        showToast(`Request APD (${aksi} - ${kondisi}) berhasil disimpan!`);
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
+    async function saveAparStock(e) {
+      e.preventDefault();
+      const payload = {
+        kode_apar: document.getElementById('aparKode').value.trim(),
+        jenis: document.getElementById('aparJenis').value,
+        isi: document.getElementById('aparIsi').value,
+        berat: document.getElementById('aparBerat').value.trim(),
+        kondisi: document.getElementById('aparKondisi').value,
+        keterangan: document.getElementById('aparKet').value,
+        update_by: CURRENT_USER?.username || 'admin'
+      };
+      try {
+        await apiFetch('/table/apar_stock', { method: 'POST', body: JSON.stringify(payload) });
+        STATE.aparStock.unshift(payload);
+        showToast('Stock APAR berhasil disimpan ke TiDB Cloud!');
+        renderWorkspace();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+      return false;
+    }
+
     async function saveAparInstalled(e) {
       e.preventDefault();
       const payload = {
