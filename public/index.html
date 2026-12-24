@@ -198,7 +198,7 @@
     // KONFIGURASI API (100% TERHUBUNG KE CLOUDFLARE WORKER + TIDB CLOUD)
     // =========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalfath2026'; // Samakan persis dengan APP_API_KEY di Cloudflare Variables
+    const API_KEY = 'HAfidzalfath2026'; // Samakan persis dengan APP_API_KEY di Cloudflare Variables
 
     let CURRENT_USER = null;
     let ACTIVE_MOD_IDX = 0;
@@ -865,9 +865,9 @@
       try {
         const res = await apiFetch('/table/master_lokasi_apar', {
           method: 'POST',
-          body: JSON.stringify({ kode_lokasi: val })
+          body: JSON.stringify({ kode_lokasi: val, lokasi: val })
         });
-        STATE.lokasiApar.push({ id: res.id, kode_lokasi: val });
+        STATE.lokasiApar.push({ id: res.id, kode_lokasi: val, lokasi: val });
         showToast(`Lokasi APAR "${val}" ditambahkan!`);
         renderWorkspace();
       } catch (err) {
@@ -886,14 +886,15 @@
       if (!newVal || !newVal.trim() || newVal.trim() === oldVal) return;
 
       const trimmed = newVal.trim();
-      const rawItem = (STATE.lokasiApar || []).find(l => (l.kode_lokasi || l.nama_lokasi || l) === oldVal);
+      const rawItem = (STATE.lokasiApar || []).find(l => (l.kode_lokasi || l.lokasi || l.nama_lokasi || l) === oldVal);
       try {
         if (rawItem && rawItem.id) {
           await apiFetch(`/table/master_lokasi_apar/${rawItem.id}`, {
             method: 'PUT',
-            body: JSON.stringify({ kode_lokasi: trimmed })
+            body: JSON.stringify({ kode_lokasi: trimmed, lokasi: trimmed })
           });
           rawItem.kode_lokasi = trimmed;
+          rawItem.lokasi = trimmed;
         }
         // Perbarui lokasi di state histori lokal agar tampilan langsung sinkron
         STATE.aparInstalled.forEach(r => { if (r.lokasi === oldVal) r.lokasi = trimmed; });
