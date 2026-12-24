@@ -39,7 +39,7 @@
     }
     .bg-luxury {
       background-image: linear-gradient(to bottom, rgba(11,13,16,0.78), rgba(11,13,16,0.92)),
-        url('/bg.png');
+        url('./bg.png');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -849,6 +849,41 @@
           </form>
           ${renderSimpleTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'],
             STATE.p3kStock.map(r => [fmtDate(r.tanggal), r.nama_barang, r.jumlah, r.keterangan || '-'])
+          )}
+        `;
+      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Box') {
+        c.innerHTML = `
+          <form onsubmit="return saveP3kBox(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="boxKode" type="text" placeholder="Kode Box (mis. BOX-01)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="boxLokasi" type="text" placeholder="Lokasi Box (mis. Workshop)" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="boxKet" type="text" placeholder="Keterangan (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Data Box P3K</button>
+          </form>
+          ${renderSimpleTable(['Kode Box', 'Lokasi', 'Keterangan'],
+            STATE.p3kBox.map(r => [r.kode_box || '-', r.lokasi || '-', r.keterangan || '-'])
+          )}
+        `;
+      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Use') {
+        const boxOpts = STATE.p3kBox.map(b =>
+          `<option value="${b.kode_box}">${b.kode_box} — ${b.lokasi || ''}</option>`
+        ).join('');
+        c.innerHTML = `
+          <form onsubmit="return saveP3kUse(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+            <input id="p3kUseTgl" type="date" value="${today}" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <select id="p3kUseBox" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              <option value="">-- Pilih Box P3K --</option>
+              ${boxOpts}
+            </select>
+            <select id="p3kUseNama" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white">
+              ${STATE.masterP3k.map(n => `<option value="${n}">${n}</option>`).join('')}
+            </select>
+            <input id="p3kUseJml" type="number" min="1" placeholder="Jumlah" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="p3kUseUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <input id="p3kUseKet" type="text" placeholder="Keterangan (opsional)" class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
+            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan P3K</button>
+          </form>
+          ${renderSimpleTable(['Tanggal', 'Kode Box', 'Nama Barang', 'Jumlah', 'Pengguna', 'Keterangan'],
+            STATE.p3kUse.map(r => [fmtDate(r.tanggal), r.kode_box || '-', r.nama_barang || '-', r.jumlah || 0, r.pengguna || '-', r.keterangan || '-'])
           )}
         `;
       } else if (mod.key === 'reminder' && ACTIVE_SUB === 'Daftar Reminder') {
