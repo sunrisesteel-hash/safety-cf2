@@ -812,10 +812,22 @@
             </div>
             <input id="useUser" type="text" placeholder="Nama Pengguna" required class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
             <input id="useAlasan" type="text" placeholder="Alasan / Kejadian Penggunaan" required class="md:col-span-2 rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-white" />
-            <button type="submit" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan APAR</button>
+            <div class="md:col-span-3 flex flex-col gap-1">
+              <label for="useFotos" class="text-[10px] uppercase tracking-wider text-gray-400 px-1">Upload Foto Bukti (Maks. 3 foto, masing-masing ≤ 1 MB)</label>
+              <input id="useFotos" type="file" accept="image/*" multiple
+                onchange="validateAparUseFotos(this)"
+                class="rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-xs text-gray-300 file:mr-3 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-[11px] file:font-semibold file:text-obsidian hover:file:bg-goldHover" />
+            </div>
+            <button type="submit" id="btnSaveAparUse" class="md:col-span-3 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs">Simpan Riwayat Penggunaan APAR</button>
           </form>
-          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Pengguna', 'Alasan / Kejadian'],
-            STATE.aparUse.map(r => [fmtDate(r.tanggal), r.kode_apar, r.lokasi || '-', r.pengguna || '-', r.alasan || '-'])
+          ${renderSimpleTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Pengguna', 'Alasan / Kejadian', 'Foto'],
+            STATE.aparUse.map(r => {
+              const fotos = [r.foto_1, r.foto_2, r.foto_3]
+                .filter(Boolean)
+                .map((url, idx) => `<a href="${url}" target="_blank" rel="noopener" class="text-gold hover:underline">Foto ${idx + 1}</a>`)
+                .join(' • ');
+              return [fmtDate(r.tanggal), r.kode_apar, r.lokasi || '-', r.pengguna || '-', r.alasan || '-', fotos || '-'];
+            })
           )}
         `;
       } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Stock') {
@@ -1047,94 +1059,97 @@
       return false;
     }
 
-    async function saveAparStock(e) {
-      e.preventDefault();
-      const payload = {
-        kode_apar: document.getElementById('aparKode').value.trim(),
-        jenis: document.getElementById('aparJenis').value,
-        isi: document.getElementById('aparIsi').value,
-        berat: document.getElementById('aparBerat').value.trim(),
-        kondisi: document.getElementById('aparKondisi').value,
-        keterangan: document.getElementById('aparKet').value,
-        update_by: CURRENT_USER?.username || 'admin'
-      };
-      try {
-        await apiFetch('/table/apar_stock', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.aparStock.unshift(payload);
-        showToast('Stock APAR berhasil disimpan ke TiDB Cloud!');
-        renderWorkspace();
-      } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, true);
+    function validateAparUseFotos(input) {
+      const files = Array.from(input.files || []);
+      if (files.length > 3) {
+        showToast('Maksimal 3 foto yang dapat diunggah.', true);
+        input.value = '';
+        return false;
       }
-      return false;
+      const maxSize = 1024 * 1024; // 1 MB
+      const oversize = files.find(f => f.size > maxSize);
+      if (oversize) {
+        showToast(`Ukuran "${oversize.name}" melebihi 1 MB.`, true);
+        input.value = '';
+        return false;
+      }
+      return true;
     }
 
-    async function saveAparInstalled(e) {
-      e.preventDefault();
-      const selectedLokasi = document.getElementById('instLokasi').value.trim();
-      const matched = (STATE.lokasiApar || []).find(l => (l.lokasi || l.kode_lokasi || l) === selectedLokasi);
-      const kodeLokasiVal = (matched && matched.kode_lokasi) ? matched.kode_lokasi : selectedLokasi;
-
-      const payload = {
-        tanggal: document.getElementById('instTgl').value,
-        kode_apar: document.getElementById('instKode').value.trim(),
-        kode_lokasi: kodeLokasiVal
-      };
-      try {
-        await apiFetch('/table/apar_installed', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.aparInstalled.unshift(payload);
-        showToast('Data APAR Terpasang berhasil disimpan ke TiDB Cloud!');
-        renderWorkspace();
-      } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, true);
-      }
-      return false;
-    }
-
-    async function saveAparCheck(e) {
-      e.preventDefault();
-      const kodeApar = document.getElementById('chkKode').value.trim();
-      const lokasiName = document.getElementById('chkLokasi').value.trim();
-      const inspectorName = CURRENT_USER?.username || 'admin';
-
-      const payload = {
-        tanggal_cek: document.getElementById('chkTgl').value,
-        tgl_expired: document.getElementById('chkExpired').value,
-        kode_apar: kodeApar,
-        lokasi: lokasiName,
-        tekanan: document.getElementById('chkTekanan').value,
-        segel: document.getElementById('chkSegel').value,
-        kondisi: document.getElementById('chkKondisi').value,
-        catatan: document.getElementById('chkCatatan').value.trim(),
-        inspector: inspectorName
-      };
-      try {
-        await apiFetch('/table/apar_check', { method: 'POST', body: JSON.stringify(payload) });
-        STATE.aparCheck.unshift(payload);
-        showToast('Hasil Inspeksi APAR berhasil disimpan ke TiDB Cloud!');
-        renderWorkspace();
-      } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, true);
-      }
-      return false;
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file foto.'));
+        reader.readAsDataURL(file);
+      });
     }
 
     async function saveAparUse(e) {
       e.preventDefault();
-      const payload = {
-        tanggal: document.getElementById('useTgl').value,
-        kode_apar: document.getElementById('useKode').value.trim(),
-        lokasi: document.getElementById('useLokasi').value.trim(),
-        pengguna: document.getElementById('useUser').value.trim(),
-        alasan: document.getElementById('useAlasan').value.trim()
-      };
+      const fotoInput = document.getElementById('useFotos');
+      const files = Array.from(fotoInput?.files || []);
+
+      if (files.length > 3) {
+        showToast('Maksimal 3 foto yang dapat diunggah.', true);
+        return false;
+      }
+      const maxSize = 1024 * 1024; // 1 MB
+      const oversize = files.find(f => f.size > maxSize);
+      if (oversize) {
+        showToast(`Ukuran "${oversize.name}" melebihi 1 MB.`, true);
+        return false;
+      }
+
+      const btn = document.getElementById('btnSaveAparUse');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = files.length ? 'Mengunggah foto & menyimpan...' : 'Menyimpan...';
+      }
+
       try {
+        const fotoUrls = ['', '', ''];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const base64 = await fileToBase64(f);
+          const up = await apiFetch('/upload', {
+            method: 'POST',
+            body: JSON.stringify({
+              storageScope: 'checklist',
+              module: 'APAR',
+              filename: f.name,
+              mimeType: f.type || 'image/jpeg',
+              base64
+            })
+          });
+          fotoUrls[i] = up.viewUrl || up.directUrl || '';
+        }
+
+        const payload = {
+          tanggal: document.getElementById('useTgl').value,
+          kode_apar: document.getElementById('useKode').value.trim(),
+          lokasi: document.getElementById('useLokasi').value.trim(),
+          pengguna: document.getElementById('useUser').value.trim(),
+          alasan: document.getElementById('useAlasan').value.trim(),
+          foto_1: fotoUrls[0],
+          foto_2: fotoUrls[1],
+          foto_3: fotoUrls[2]
+        };
         await apiFetch('/table/apar_use', { method: 'POST', body: JSON.stringify(payload) });
         STATE.aparUse.unshift(payload);
-        showToast('Riwayat Penggunaan APAR berhasil disimpan ke TiDB Cloud!');
+        showToast('Riwayat Penggunaan APAR & foto berhasil disimpan!');
         renderWorkspace();
       } catch (err) {
         showToast('Gagal menyimpan: ' + err.message, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Riwayat Penggunaan APAR';
+        }
       }
       return false;
     }
