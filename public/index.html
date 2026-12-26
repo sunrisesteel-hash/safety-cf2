@@ -851,15 +851,20 @@
               </div>
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Biaya</label>
-                <input id="accBiaya" type="number" min="0" placeholder="Estimasi Biaya (Rp)" class="${inputCls}" />
+                <div class="flex gap-1.5">
+                  <select id="accBiayaTipe" onchange="toggleAccBiayaNominal()" class="${inputCls}">
+                    <option value="BPJS">BPJS</option>
+                    <option value="Nominal">Nominal Rupiah</option>
+                  </select>
+                  <input id="accBiaya" type="number" min="0" placeholder="Rp" class="${inputCls} hidden" />
+                </div>
               </div>
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kategori</label>
                 <select id="accKategori" class="${inputCls}">
-                  <option value="Near Miss">Near Miss</option>
-                  <option value="First Aid">First Aid</option>
-                  <option value="Property Damage">Property Damage</option>
-                  <option value="LTI / Cedera">LTI / Cedera</option>
+                  <option value="Ringan">Ringan</option>
+                  <option value="Sedang">Sedang</option>
+                  <option value="Berat">Berat</option>
                 </select>
               </div>
             </div>
@@ -1249,6 +1254,10 @@
       const btn = document.getElementById('btnSaveAccident');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
+        const biayaTipe = document.getElementById('accBiayaTipe').value;
+        const biayaVal = biayaTipe === 'BPJS'
+          ? 'BPJS'
+          : (document.getElementById('accBiaya').value ? document.getElementById('accBiaya').value : null);
         const files = Array.from(document.getElementById('accFotos').files || []).slice(0, 3);
         const urls = ['', '', ''];
         for (let i = 0; i < files.length; i++) {
@@ -1282,7 +1291,7 @@
             jabatan: document.getElementById('accJabatan').value.trim(),
             cidera: document.getElementById('accCidera').value.trim(),
             penanganan: document.getElementById('accPenanganan').value.trim(),
-            biaya: document.getElementById('accBiaya').value ? Number(document.getElementById('accBiaya').value) : null,
+            biaya: biayaVal,
             kategori: document.getElementById('accKategori').value,
             akar_penyebab: document.getElementById('accAkarPenyebab').value.trim(),
             investigasi: document.getElementById('accInvestigasi').value.trim(),
@@ -1294,6 +1303,20 @@
       } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       finally { btn.disabled = false; btn.textContent = 'Simpan Laporan Insiden'; }
       return false;
+    }
+
+    function toggleAccBiayaNominal() {
+      const tipe = document.getElementById('accBiayaTipe')?.value;
+      const inp = document.getElementById('accBiaya');
+      if (!inp) return;
+      if (tipe === 'Nominal') {
+        inp.classList.remove('hidden');
+        inp.required = true;
+      } else {
+        inp.classList.add('hidden');
+        inp.required = false;
+        inp.value = '';
+      }
     }
 
     async function saveTraining(e) {
