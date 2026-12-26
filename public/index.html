@@ -720,6 +720,82 @@
           ${expHtml}`;
       }
 
+      // ---------------------- SAFETY PERMIT ----------------------
+      else if (mod.key === 'permit') {
+        body.innerHTML = `
+          <form onsubmit="return saveSafetyPermit(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="pmTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="pmNomor" type="text" placeholder="Nomor Permit (mis. PTW-001)" required class="${inputCls}" />
+              <input id="pmJenis" type="text" placeholder="Jenis Pekerjaan (Hot Work / Confined Space)" required class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="pmLokasi" type="text" placeholder="Lokasi Kerja" required class="${inputCls}" />
+              <input id="pmPic" type="text" placeholder="PIC / Pengawas" required class="${inputCls}" />
+              <select id="pmStatus" class="${inputCls}">
+                <option value="Open">Status: Open</option>
+                <option value="Approved">Status: Approved</option>
+                <option value="Closed">Status: Closed</option>
+              </select>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button type="submit" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">Simpan Safety Permit</button>
+              <button type="button" onclick="exportSafetyPermitCSV()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white">Export CSV</button>
+            </div>
+          </form>
+          ${renderTable(['Tanggal', 'No. Permit', 'Jenis Pekerjaan', 'Lokasi', 'PIC', 'Status'], STATE.safetyPermit.map(r => [
+            fmtDate(r.tanggal), esc(r.nomor_permit || '-'), esc(r.jenis_pekerjaan || '-'), esc(r.lokasi || '-'), esc(r.pic || '-'), esc(r.status || 'Open')
+          ]))}`;
+      }
+
+      // ---------------------- ACCIDENT ----------------------
+      else if (mod.key === 'accident') {
+        body.innerHTML = `
+          <form onsubmit="return saveAccident(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="accTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="accLokasi" type="text" placeholder="Lokasi Kejadian" required class="${inputCls}" />
+              <select id="accKategori" class="${inputCls}">
+                <option value="Near Miss">Kategori: Near Miss</option>
+                <option value="First Aid">Kategori: First Aid</option>
+                <option value="Property Damage">Kategori: Property Damage</option>
+                <option value="LTI / Cedera">Kategori: LTI / Cedera</option>
+              </select>
+            </div>
+            <input id="accKronologi" type="text" placeholder="Kronologi / Uraian Kejadian" required class="${inputCls}" />
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Upload Foto Kejadian (Maks. 3 foto, ≤ 1 MB per foto)</label>
+              <input id="accFotos" type="file" accept="image/*" multiple onchange="validateAparUseFotos(this)" class="${inputCls}" />
+            </div>
+            <button id="btnSaveAccident" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Laporan Insiden</button>
+          </form>
+          ${renderTable(['Tanggal', 'Lokasi', 'Kategori', 'Kronologi', 'Foto'], STATE.accident.map(r => {
+            const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
+              .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
+            return [fmtDate(r.tanggal), esc(r.lokasi || '-'), esc(r.kategori || '-'), esc(r.kronologi || '-'), links || '-'];
+          }))}`;
+      }
+
+      // ---------------------- TRAINING ----------------------
+      else if (mod.key === 'training') {
+        body.innerHTML = `
+          <form onsubmit="return saveTraining(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="trnTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="trnJudul" type="text" placeholder="Judul Training / Sertifikasi" required class="${inputCls}" />
+              <input id="trnPeserta" type="text" placeholder="Nama Peserta" required class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input id="trnTrainer" type="text" placeholder="Trainer / Lembaga" class="${inputCls}" />
+              <input id="trnExpired" type="date" class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data Training</button>
+          </form>
+          ${renderTable(['Tanggal', 'Judul Training', 'Peserta', 'Trainer', 'Expired'], STATE.training.map(r => [
+            fmtDate(r.tanggal), esc(r.judul || '-'), esc(r.peserta || '-'), esc(r.trainer || '-'), fmtDate(r.tgl_expired)
+          ]))}`;
+      }
+
       // ---------------------- PLACEHOLDER MODUL LAIN ----------------------
       else {
         body.innerHTML = `
@@ -1006,6 +1082,97 @@
           })
         });
         toast('Riwayat penggunaan P3K disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
+      return false;
+    }
+
+    async function saveSafetyPermit(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/table/safety_permit', {
+          method: 'POST',
+          body: JSON.stringify({
+            tanggal: document.getElementById('pmTgl').value,
+            nomor_permit: document.getElementById('pmNomor').value.trim(),
+            jenis_pekerjaan: document.getElementById('pmJenis').value.trim(),
+            lokasi: document.getElementById('pmLokasi').value.trim(),
+            pic: document.getElementById('pmPic').value.trim(),
+            status: document.getElementById('pmStatus').value
+          })
+        });
+        toast('Safety Permit berhasil disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
+      return false;
+    }
+
+    function exportSafetyPermitCSV() {
+      if (!STATE.safetyPermit.length) return toast('Belum ada data Safety Permit untuk diexport.', 'error');
+      const header = ['Tanggal', 'Nomor Permit', 'Jenis Pekerjaan', 'Lokasi', 'PIC', 'Status'];
+      const rows = STATE.safetyPermit.map(r => [
+        fmtDate(r.tanggal), r.nomor_permit || '', r.jenis_pekerjaan || '', r.lokasi || '', r.pic || '', r.status || ''
+      ]);
+      const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `safety_permit_${todayISO()}.csv`;
+      a.click();
+    }
+
+    async function saveAccident(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveAccident');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const files = Array.from(document.getElementById('accFotos').files || []).slice(0, 3);
+        const urls = ['', '', ''];
+        for (let i = 0; i < files.length; i++) {
+          const base64 = await fileToBase64(files[i]);
+          const up = await apiFetch('/upload', {
+            method: 'POST',
+            body: JSON.stringify({
+              storageScope: 'checklist',
+              module: 'ACCIDENT',
+              filename: files[i].name,
+              mimeType: files[i].type || 'image/jpeg',
+              base64
+            })
+          });
+          urls[i] = up.viewUrl || up.directUrl || '';
+        }
+        await apiFetch('/table/accident', {
+          method: 'POST',
+          body: JSON.stringify({
+            tanggal: document.getElementById('accTgl').value,
+            lokasi: document.getElementById('accLokasi').value.trim(),
+            kategori: document.getElementById('accKategori').value,
+            kronologi: document.getElementById('accKronologi').value.trim(),
+            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
+          })
+        });
+        toast('Laporan insiden disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Simpan Laporan Insiden'; }
+      return false;
+    }
+
+    async function saveTraining(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/table/training', {
+          method: 'POST',
+          body: JSON.stringify({
+            tanggal: document.getElementById('trnTgl').value,
+            judul: document.getElementById('trnJudul').value.trim(),
+            peserta: document.getElementById('trnPeserta').value.trim(),
+            trainer: document.getElementById('trnTrainer').value.trim(),
+            tgl_expired: document.getElementById('trnExpired').value || null
+          })
+        });
+        toast('Data training berhasil disimpan.', 'success');
         await refreshData();
       } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
