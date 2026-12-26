@@ -1,2 +1,2 @@
-const CACHE_NAME = 'hse-safety-pro-v7';
+const CACHE_NAME = 'hse-safety-pro-v8';
 // ... existing code ...
