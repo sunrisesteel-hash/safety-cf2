@@ -781,29 +781,121 @@
         body.innerHTML = `
           <form onsubmit="return saveAccident(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input id="accTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <select id="accWaktu" required class="${inputCls}">
-                ${buildTimeOptions('08:00')}
-              </select>
-              <input id="accLokasi" type="text" placeholder="Lokasi Kejadian" required class="${inputCls}" />
-              <select id="accKategori" class="${inputCls}">
-                <option value="Near Miss">Kategori: Near Miss</option>
-                <option value="First Aid">Kategori: First Aid</option>
-                <option value="Property Damage">Kategori: Property Damage</option>
-                <option value="LTI / Cedera">Kategori: LTI / Cedera</option>
-              </select>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal</label>
+                <input id="accTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Waktu</label>
+                <select id="accWaktu" required class="${inputCls}">
+                  ${buildTimeOptions('08:00')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Pekerjaan</label>
+                <input id="accPekerjaan" type="text" placeholder="Jenis / Nama Pekerjaan" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Lokasi</label>
+                <input id="accLokasi" type="text" placeholder="Lokasi Kejadian" required class="${inputCls}" />
+              </div>
             </div>
-            <input id="accKronologi" type="text" placeholder="Kronologi / Uraian Kejadian" required class="${inputCls}" />
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Area</label>
+                <input id="accArea" type="text" placeholder="Area Kejadian" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kerugian Aset/Alat</label>
+                <input id="accKerugianAset" type="text" placeholder="Kerugian Aset/Alat (opsional)" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kerugian Lingkungan</label>
+                <input id="accKerugianLingkungan" type="text" placeholder="Kerugian Lingkungan (opsional)" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kronologi</label>
+              <input id="accKronologi" type="text" placeholder="Kronologi / Uraian Kejadian" required class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Nama Pelaku/Korban</label>
+                <input id="accNamaKorban" type="text" placeholder="Nama Pelaku / Korban" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jenis Kelamin</label>
+                <select id="accJenisKelamin" class="${inputCls}">
+                  <option value="">-- Pilih --</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Usia</label>
+                <input id="accUsia" type="number" min="0" placeholder="Usia (tahun)" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jabatan</label>
+                <input id="accJabatan" type="text" placeholder="Jabatan" class="${inputCls}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Cidera</label>
+                <input id="accCidera" type="text" placeholder="Jenis / Bagian Cidera" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Penanganan</label>
+                <input id="accPenanganan" type="text" placeholder="Tindakan Penanganan" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Biaya</label>
+                <input id="accBiaya" type="number" min="0" placeholder="Estimasi Biaya (Rp)" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kategori</label>
+                <select id="accKategori" class="${inputCls}">
+                  <option value="Near Miss">Near Miss</option>
+                  <option value="First Aid">First Aid</option>
+                  <option value="Property Damage">Property Damage</option>
+                  <option value="LTI / Cedera">LTI / Cedera</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Akar Penyebab</label>
+                <input id="accAkarPenyebab" type="text" placeholder="Akar Penyebab Kejadian" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Investigasi Kecelakaan</label>
+                <input id="accInvestigasi" type="text" placeholder="Hasil / Status Investigasi" class="${inputCls}" />
+              </div>
+            </div>
             <div>
               <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Upload Foto Kejadian (Maks. 3 foto, ≤ 1 MB per foto)</label>
               <input id="accFotos" type="file" accept="image/*" multiple onchange="validateAparUseFotos(this)" class="${inputCls}" />
             </div>
             <button id="btnSaveAccident" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Laporan Insiden</button>
           </form>
-          ${renderTable(['Tanggal', 'Waktu', 'Lokasi', 'Kategori', 'Kronologi', 'Foto'], STATE.accident.map(r => {
+          ${renderTable([
+            'Tanggal dan Waktu', 'Pekerjaan', 'Lokasi', 'Area', 'Kronologi',
+            'Kerugian Aset/Alat', 'Kerugian Lingkungan', 'Nama Pelaku/Korban',
+            'Jenis Kelamin', 'Usia', 'Jabatan', 'Cidera', 'Penanganan',
+            'Biaya', 'Kategori', 'Akar Penyebab', 'Investigasi Kecelakaan', 'Foto'
+          ], STATE.accident.map(r => {
             const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
               .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
-            return [fmtDate(r.tanggal), esc(r.waktu || '-'), esc(r.lokasi || '-'), esc(r.kategori || '-'), esc(r.kronologi || '-'), links || '-'];
+            const tglWaktu = `${fmtDate(r.tanggal)}${r.waktu ? ' ' + esc(r.waktu) : ''}`;
+            return [
+              tglWaktu, esc(r.pekerjaan || '-'), esc(r.lokasi || '-'), esc(r.area || '-'),
+              esc(r.kronologi || '-'), esc(r.kerugian_aset || '-'), esc(r.kerugian_lingkungan || '-'),
+              esc(r.nama_korban || '-'), esc(r.jenis_kelamin || '-'), esc(r.usia ?? '-'),
+              esc(r.jabatan || '-'), esc(r.cidera || '-'), esc(r.penanganan || '-'),
+              esc(r.biaya ?? '-'), esc(r.kategori || '-'), esc(r.akar_penyebab || '-'),
+              esc(r.investigasi || '-'), links || '-'
+            ];
           }))}`;
       }
 
@@ -1178,9 +1270,22 @@
           body: JSON.stringify({
             tanggal: document.getElementById('accTgl').value,
             waktu: document.getElementById('accWaktu').value,
+            pekerjaan: document.getElementById('accPekerjaan').value.trim(),
             lokasi: document.getElementById('accLokasi').value.trim(),
-            kategori: document.getElementById('accKategori').value,
+            area: document.getElementById('accArea').value.trim(),
             kronologi: document.getElementById('accKronologi').value.trim(),
+            kerugian_aset: document.getElementById('accKerugianAset').value.trim(),
+            kerugian_lingkungan: document.getElementById('accKerugianLingkungan').value.trim(),
+            nama_korban: document.getElementById('accNamaKorban').value.trim(),
+            jenis_kelamin: document.getElementById('accJenisKelamin').value,
+            usia: document.getElementById('accUsia').value ? Number(document.getElementById('accUsia').value) : null,
+            jabatan: document.getElementById('accJabatan').value.trim(),
+            cidera: document.getElementById('accCidera').value.trim(),
+            penanganan: document.getElementById('accPenanganan').value.trim(),
+            biaya: document.getElementById('accBiaya').value ? Number(document.getElementById('accBiaya').value) : null,
+            kategori: document.getElementById('accKategori').value,
+            akar_penyebab: document.getElementById('accAkarPenyebab').value.trim(),
+            investigasi: document.getElementById('accInvestigasi').value.trim(),
             foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
           })
         });
