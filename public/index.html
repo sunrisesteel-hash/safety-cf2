@@ -922,13 +922,13 @@
               </div>
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Materi*</label>
-                <input id="trnMateri" type="text" placeholder="Materi Training" required class="${inputCls}" />
+                <input id="trnMateri" type="text" placeholder="Materi Pelatihan" required class="${inputCls}" />
               </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jumlah Peserta*</label>
-                <input id="trnJumlah" type="number" min="0" value="0" required class="${inputCls}" />
+                <input id="trnJumlah" type="number" min="1" value="1" required class="${inputCls}" />
               </div>
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Nama-Departemen*</label>
@@ -936,27 +936,62 @@
               </div>
             </div>
             <div>
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Dokumentasi* (Maks. 3 foto, ≤ 1 MB per foto)</label>
-              <input id="trnFotos" type="file" accept="image/*" multiple required onchange="validateAparUseFotos(this)" class="${inputCls}" />
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Dokumentasi (Maks. 3 foto, ≤ 1 MB per foto)</label>
+              <input id="trnFotos" type="file" accept="image/*" multiple onchange="validateAparUseFotos(this)" class="${inputCls}" />
             </div>
             <button id="btnSaveTraining" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data Training</button>
           </form>
-          ${renderTable(['Tanggal Pelaksanaan', 'Jam Pelaksanaan', 'Materi', 'Jumlah Peserta', 'Nama-Departemen', 'Dokumentasi'], STATE.training.map(r => {
+          ${renderTable(['Tanggal', 'Jam', 'Materi', 'Jumlah Peserta', 'Nama-Departemen', 'Dokumentasi'], STATE.training.map(r => {
             const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
               .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
             return [
-              fmtDate(r.tanggal), esc(r.jam_pelaksanaan || '-'), esc(r.materi || r.judul || '-'),
-              esc(r.jumlah_peserta ?? '-'), esc(r.nama_departemen || r.peserta || '-'), links || '-'
+              fmtDate(r.tanggal), esc(r.jam_pelaksanaan || '-'), esc(r.materi || '-'),
+              esc(r.jumlah_peserta ?? 0), esc(r.nama_departemen || '-'), links || '-'
             ];
           }))}`;
       }
 
-      // ---------------------- PLACEHOLDER MODUL LAIN ----------------------
-      else {
+      // ---------------------- REMINDER (Daftar Reminder + APAR Expired) ----------------------
+      else if (mod.key === 'reminder') {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const expRows = STATE.aparCheck.filter(r => r.tgl_expired).map(r => {
+          const dExp = new Date(String(r.tgl_expired).slice(0, 10) + 'T00:00:00');
+          const diffDays = Math.ceil((dExp - today) / (1000 * 60 * 60 * 24));
+          return { ...r, diffDays };
+        }).filter(r => r.diffDays <= 30).sort((a, b) => a.diffDays - b.diffDays);
+
+        const expHtml = renderTable(
+          ['Kode APAR', 'Lokasi', 'Area', 'Tanggal Expired', 'Status'],
+          expRows.map(r => [
+            esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.area || '-'), fmtDate(r.tgl_expired),
+            r.diffDays <= 0
+              ? `<span class="px-2.5 py-1 rounded-full text-[10px] bg-red-500/20 text-red-300 border border-red-500/40">EXPIRED (${Math.abs(r.diffDays)} hari lalu)</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40">H-${r.diffDays}</span>`
+          ])
+        );
+
+        const remListHtml = renderTable(
+          ['Tanggal Target', 'Judul', 'Kategori', 'Keterangan', 'Status'],
+          STATE.reminders.map(r => [
+            fmtDate(r.tanggal_target),
+            esc(r.judul || '-'),
+            esc(r.kategori || '-'),
+            esc(r.keterangan || r.catatan || r.deskripsi || '-'),
+            `<span class="px-2.5 py-1 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${esc(r.status || 'Aktif')}</span>`
+          ])
+        );
+
         body.innerHTML = `
-          <div class="rounded-2xl border border-white/10 bg-black/25 p-10 text-center">
-            <p class="text-[#E0BD74] font-semibold">${esc(mod.title)} — ${esc(tab)}</p>
-            <p class="text-xs text-zinc-400 mt-1">Terhubung ke backend /api (database hse-safety-db).</p>
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-3">Daftar Reminder Tersimpan</h3>
+              ${remListHtml}
+            </div>
+            <div>
+              <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-3">Alert APAR Expired / Akan Expired (≤ 30 Hari)</h3>
+              ${expHtml}
+            </div>
           </div>`;
       }
     }
