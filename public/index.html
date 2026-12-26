@@ -725,26 +725,40 @@
         body.innerHTML = `
           <form onsubmit="return saveSafetyPermit(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="pmTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <input id="pmNomor" type="text" placeholder="Nomor Permit (mis. PTW-001)" required class="${inputCls}" />
-              <input id="pmJenis" type="text" placeholder="Jenis Pekerjaan (Hot Work / Confined Space)" required class="${inputCls}" />
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal</label>
+                <input id="pmTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Nama Perusahaan</label>
+                <input id="pmPerusahaan" type="text" placeholder="Nama Perusahaan" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jenis Pekerjaan</label>
+                <input id="pmJenis" type="text" placeholder="Jenis Pekerjaan" required class="${inputCls}" />
+              </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="pmLokasi" type="text" placeholder="Lokasi Kerja" required class="${inputCls}" />
-              <input id="pmPic" type="text" placeholder="PIC / Pengawas" required class="${inputCls}" />
-              <select id="pmStatus" class="${inputCls}">
-                <option value="Open">Status: Open</option>
-                <option value="Approved">Status: Approved</option>
-                <option value="Closed">Status: Closed</option>
-              </select>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jumlah Pekerja</label>
+                <input id="pmJumlah" type="number" min="1" placeholder="Jumlah Pekerja" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Waktu Masuk</label>
+                <input id="pmMasuk" type="text" placeholder="mis. 08:00" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Waktu Keluar</label>
+                <input id="pmKeluar" type="text" placeholder="mis. 17:00" required class="${inputCls}" />
+              </div>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <button type="submit" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">Simpan Safety Permit</button>
               <button type="button" onclick="exportSafetyPermitCSV()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white">Export CSV</button>
             </div>
           </form>
-          ${renderTable(['Tanggal', 'No. Permit', 'Jenis Pekerjaan', 'Lokasi', 'PIC', 'Status'], STATE.safetyPermit.map(r => [
-            fmtDate(r.tanggal), esc(r.nomor_permit || '-'), esc(r.jenis_pekerjaan || '-'), esc(r.lokasi || '-'), esc(r.pic || '-'), esc(r.status || 'Open')
+          ${renderTable(['Tanggal', 'Nama Perusahaan', 'Jenis Pekerjaan', 'Jumlah Pekerja', 'Waktu Masuk', 'Waktu Keluar'], STATE.safetyPermit.map(r => [
+            fmtDate(r.tanggal), esc(r.nama_perusahaan || '-'), esc(r.jenis_pekerjaan || '-'), esc(r.jumlah_pekerja ?? '-'), esc(r.waktu_masuk || '-'), esc(r.waktu_keluar || '-')
           ]))}`;
       }
 
@@ -1094,11 +1108,11 @@
           method: 'POST',
           body: JSON.stringify({
             tanggal: document.getElementById('pmTgl').value,
-            nomor_permit: document.getElementById('pmNomor').value.trim(),
+            nama_perusahaan: document.getElementById('pmPerusahaan').value.trim(),
             jenis_pekerjaan: document.getElementById('pmJenis').value.trim(),
-            lokasi: document.getElementById('pmLokasi').value.trim(),
-            pic: document.getElementById('pmPic').value.trim(),
-            status: document.getElementById('pmStatus').value
+            jumlah_pekerja: Number(document.getElementById('pmJumlah').value),
+            waktu_masuk: document.getElementById('pmMasuk').value.trim(),
+            waktu_keluar: document.getElementById('pmKeluar').value.trim()
           })
         });
         toast('Safety Permit berhasil disimpan.', 'success');
@@ -1109,9 +1123,9 @@
 
     function exportSafetyPermitCSV() {
       if (!STATE.safetyPermit.length) return toast('Belum ada data Safety Permit untuk diexport.', 'error');
-      const header = ['Tanggal', 'Nomor Permit', 'Jenis Pekerjaan', 'Lokasi', 'PIC', 'Status'];
+      const header = ['Tanggal', 'Nama Perusahaan', 'Jenis Pekerjaan', 'Jumlah Pekerja', 'Waktu Masuk', 'Waktu Keluar'];
       const rows = STATE.safetyPermit.map(r => [
-        fmtDate(r.tanggal), r.nomor_permit || '', r.jenis_pekerjaan || '', r.lokasi || '', r.pic || '', r.status || ''
+        fmtDate(r.tanggal), r.nama_perusahaan || '', r.jenis_pekerjaan || '', r.jumlah_pekerja ?? '', r.waktu_masuk || '', r.waktu_keluar || ''
       ]);
       const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
