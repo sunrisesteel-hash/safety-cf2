@@ -523,10 +523,27 @@
               <input id="instTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
               <select id="instKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR --</option>${aparOpts}</select>
               <div class="flex gap-1.5">
-                <select id="instLokasi" required class="${inputCls}"><option value="">-- Pilih Lokasi --</option>${lokOpts}</select>
+                <select id="instLokasi" required class="${inputCls}">${lokOpts ? `<option value="">-- Pilih Lokasi (Master) --</option>${lokOpts}` : `<option value="">-- Belum ada data Master Lokasi --</option>`}</select>
                 <button type="button" onclick="editMasterLokasi()" title="Edit Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs">✎</button>
                 <button type="button" onclick="addMasterLokasi()" title="Tambah Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
               </div>
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data APAR Terpasang</button>
+          </form>
+          ${renderTable(['Tanggal', 'Kode APAR', 'Kode Lokasi', 'Nama Lokasi', 'Update By'], STATE.aparInstalled.map(r => [
+            fmtDate(r.tanggal), esc(r.kode_apar), esc(r.kode_lokasi), esc(lokMap[String(r.kode_lokasi)] || r.nama_lokasi || '-'), esc(r.update_by || '-')
+          ]))}`;
+      } else if (mod.key === 'apar' && tab === 'APAR Check') {
+        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
+        const lokOpts = STATE.lokasiApar.map(l => `<option value="${esc(l.nama_lokasi)}">${esc(l.nama_lokasi)}</option>`).join('');
+        const today = todayISO();
+        body.innerHTML = `
+          <form onsubmit="return saveAparCheck(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="chkTgl" type="date" value="${today}" required class="${inputCls}" />
+              <select id="chkKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR (dari Stock) --</option>${aparOpts}</select>
+              <select id="chkLokasi" required class="${inputCls}">${lokOpts ? `<option value="">-- Pilih Lokasi (Master) --</option>${lokOpts}` : `<option value="">-- Belum ada data Master Lokasi --</option>`}</select>
+            </div>
             </div>
             <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data APAR Terpasang</button>
           </form>
