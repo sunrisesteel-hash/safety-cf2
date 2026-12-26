@@ -937,6 +937,14 @@
           return { ...r, diffDays };
         }).filter(r => r.diffDays <= 30).sort((a, b) => a.diffDays - b.diffDays);
 
+        const catSet = new Set(STATE.remCategories.map(c => c.nama_kategori).filter(Boolean));
+        if (!catSet.size) {
+          ['APAR', 'APD', 'P3K', 'Training', 'Safety Permit', 'Umum'].forEach(k => catSet.add(k));
+        }
+        const catOpts = Array.from(catSet).map(nama =>
+          `<option value="${esc(nama)}">${esc(nama)}</option>`
+        ).join('');
+
         const expHtml = renderTable(
           ['Kode APAR', 'Lokasi', 'Area', 'Tanggal Expired', 'Status'],
           expRows.map(r => [
@@ -959,6 +967,31 @@
         );
 
         body.innerHTML = `
+          <form onsubmit="return saveManualReminder(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-6 space-y-3">
+            <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-1">Tambah Reminder Manual</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal Target*</label>
+                <input id="remTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Judul Reminder*</label>
+                <input id="remJudul" type="text" placeholder="Contoh: Cek Sertifikat APAR" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Kategori*</label>
+                <div class="flex gap-1.5">
+                  <select id="remKategori" required class="${inputCls}">${catOpts}</select>
+                  <button type="button" onclick="addReminderCategory()" title="Tambah Kategori Reminder" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Keterangan</label>
+              <input id="remKeterangan" type="text" placeholder="Catatan atau detail pengingat (opsional)" class="${inputCls}" />
+            </div>
+            <button id="btnSaveReminder" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Reminder</button>
+          </form>
           <div class="space-y-6">
             <div>
               <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-3">Daftar Reminder Tersimpan</h3>
@@ -1137,364 +1170,42 @@
       }
     }
 
-    function validateAparUseFotos(input) {
-      const files = Array.from(input.files || []);
-      if (files.length > 3) {
-        toast('Maksimal 3 foto yang diizinkan.', 'error');
-        input.value = '';
-        return;
-      }
-      for (const f of files) {
-        if (f.size > 1024 * 1024) {
-          toast(`File "${f.name}" melebihi 1 MB.`, 'error');
-          input.value = '';
-          return;
-        }
-      }
-    }
-
-    async function saveAparUse(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btnSaveAparUse');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        const files = Array.from(document.getElementById('useFotos').files || []).slice(0, 3);
-        const urls = ['', '', ''];
-        for (let i = 0; i < files.length; i++) {
-          const base64 = await fileToBase64(files[i]);
-          const up = await apiFetch('/upload', {
-            method: 'POST',
-            body: JSON.stringify({
-              storageScope: 'checklist',
-              module: 'APAR',
-              filename: files[i].name,
-              mimeType: files[i].type || 'image/jpeg',
-              base64
-            })
-          });
-          urls[i] = up.viewUrl || up.directUrl || '';
-        }
-        await apiFetch('/table/apar_use', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('useTgl').value,
-            kode_apar: document.getElementById('useKode').value,
-            lokasi: document.getElementById('useLokasi').value,
-            pengguna: document.getElementById('usePengguna').value.trim(),
-            alasan: document.getElementById('useAlasan').value.trim(),
-            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
-          })
-        });
-        toast('Riwayat penggunaan APAR disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      finally { btn.disabled = false; btn.textContent = 'Simpan Riwayat Penggunaan APAR'; }
-      return false;
-    }
-
-    async function addMasterP3k() {
-      const nama = prompt('Masukkan nama barang P3K baru:');
+    async function addReminderCategory() {
+      const nama = prompt('Masukkan nama kategori reminder baru:');
       if (!nama || !nama.trim()) return;
       try {
-        await apiFetch('/table/master_p3k_items', { method: 'POST', body: JSON.stringify({ nama_barang: nama.trim() }) });
-        toast('Master P3K ditambahkan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
-    }
-
-    async function editMasterP3k() {
-      const sel = document.getElementById('p3kStNama');
-      const namaLama = sel?.value;
-      const item = STATE.masterP3kRaw.find(x => x.nama_barang === namaLama);
-      if (!item) return toast('Pilih barang P3K terlebih dahulu.', 'error');
-      const baru = prompt('Edit nama barang P3K:', namaLama);
-      if (!baru || !baru.trim()) return;
-      try {
-        await apiFetch(`/table/master_p3k_items/${item.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({ nama_barang: baru.trim() })
-        });
-        toast('Nama barang P3K diperbarui.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
-    }
-
-    async function saveP3kStock(e) {
-      e.preventDefault();
-      try {
-        await apiFetch('/table/p3k_stock', {
+        await apiFetch('/table/reminder_categories', {
           method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('p3kStTgl').value,
-            nama_barang: document.getElementById('p3kStNama').value,
-            jumlah: Number(document.getElementById('p3kStJml').value),
-            keterangan: document.getElementById('p3kStKet').value.trim()
-          })
+          body: JSON.stringify({ nama_kategori: nama.trim() })
         });
-        toast('Stock P3K disimpan.', 'success');
+        toast('Kategori reminder ditambahkan.', 'success');
         await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      return false;
-    }
-
-    async function saveP3kBox(e) {
-      e.preventDefault();
-      try {
-        await apiFetch('/table/p3k_box', {
-          method: 'POST',
-          body: JSON.stringify({
-            kode_box: document.getElementById('p3kBoxKode').value.trim(),
-            lokasi: document.getElementById('p3kBoxLokasi').value.trim(),
-            keterangan: document.getElementById('p3kBoxKet').value.trim()
-          })
-        });
-        toast('Data Box P3K disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      return false;
-    }
-
-    async function saveP3kUse(e) {
-      e.preventDefault();
-      try {
-        await apiFetch('/table/p3k_use', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('p3kUseTgl').value,
-            kode_box: document.getElementById('p3kUseBox').value,
-            nama_barang: document.getElementById('p3kUseItem').value,
-            jumlah: Number(document.getElementById('p3kUseJml').value),
-            nama_pengguna: document.getElementById('p3kUsePengguna').value.trim(),
-            keterangan: document.getElementById('p3kUseKet').value.trim()
-          })
-        });
-        toast('Riwayat penggunaan P3K disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      return false;
-    }
-
-    async function saveSafetyPermit(e) {
-      e.preventDefault();
-      try {
-        await apiFetch('/table/safety_permit', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('pmTgl').value,
-            nama_perusahaan: document.getElementById('pmPerusahaan').value.trim(),
-            jenis_pekerjaan: document.getElementById('pmJenis').value.trim(),
-            jumlah_pekerja: Number(document.getElementById('pmJumlah').value),
-            waktu_masuk: document.getElementById('pmMasuk').value.trim(),
-            waktu_keluar: document.getElementById('pmKeluar').value.trim()
-          })
-        });
-        toast('Safety Permit berhasil disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      return false;
-    }
-
-    function exportSafetyPermitCSV() {
-      if (!STATE.safetyPermit.length) return toast('Belum ada data Safety Permit untuk diexport.', 'error');
-      const header = ['Tanggal', 'Nama Perusahaan', 'Jenis Pekerjaan', 'Jumlah Pekerja', 'Waktu Masuk', 'Waktu Keluar'];
-      const rows = STATE.safetyPermit.map(r => [
-        fmtDate(r.tanggal), r.nama_perusahaan || '', r.jenis_pekerjaan || '', r.jumlah_pekerja ?? '', r.waktu_masuk || '', r.waktu_keluar || ''
-      ]);
-      const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `safety_permit_${todayISO()}.csv`;
-      a.click();
-    }
-
-    async function saveAccident(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btnSaveAccident');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        const biayaTipe = document.getElementById('accBiayaTipe').value;
-        const biayaVal = biayaTipe === 'BPJS'
-          ? 'BPJS'
-          : (document.getElementById('accBiaya').value ? document.getElementById('accBiaya').value : null);
-        const files = Array.from(document.getElementById('accFotos').files || []).slice(0, 3);
-        const urls = ['', '', ''];
-        for (let i = 0; i < files.length; i++) {
-          const base64 = await fileToBase64(files[i]);
-          const up = await apiFetch('/upload', {
-            method: 'POST',
-            body: JSON.stringify({
-              storageScope: 'checklist',
-              module: 'ACCIDENT',
-              filename: files[i].name,
-              mimeType: files[i].type || 'image/jpeg',
-              base64
-            })
-          });
-          urls[i] = up.viewUrl || up.directUrl || '';
-        }
-        await apiFetch('/table/accident', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('accTgl').value,
-            waktu: document.getElementById('accWaktu').value,
-            pekerjaan: document.getElementById('accPekerjaan').value.trim(),
-            lokasi: document.getElementById('accLokasi').value.trim(),
-            area: document.getElementById('accArea').value.trim(),
-            kronologi: document.getElementById('accKronologi').value.trim(),
-            kerugian_aset: document.getElementById('accKerugianAset').value.trim(),
-            kerugian_lingkungan: document.getElementById('accKerugianLingkungan').value.trim(),
-            nama_korban: document.getElementById('accNamaKorban').value.trim(),
-            jenis_kelamin: document.getElementById('accJenisKelamin').value,
-            usia: document.getElementById('accUsia').value ? Number(document.getElementById('accUsia').value) : null,
-            jabatan: document.getElementById('accJabatan').value.trim(),
-            cidera: document.getElementById('accCidera').value.trim(),
-            penanganan: document.getElementById('accPenanganan').value.trim(),
-            biaya: biayaVal,
-            kategori: document.getElementById('accKategori').value,
-            akar_penyebab: document.getElementById('accAkarPenyebab').value.trim(),
-            investigasi: document.getElementById('accInvestigasi').value.trim(),
-            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
-          })
-        });
-        toast('Laporan insiden disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      finally { btn.disabled = false; btn.textContent = 'Simpan Laporan Insiden'; }
-      return false;
-    }
-
-    function toggleAccBiayaNominal() {
-      const tipe = document.getElementById('accBiayaTipe')?.value;
-      const inp = document.getElementById('accBiaya');
-      if (!inp) return;
-      if (tipe === 'Nominal') {
-        inp.classList.remove('hidden');
-        inp.required = true;
-      } else {
-        inp.classList.add('hidden');
-        inp.required = false;
-        inp.value = '';
-      }
-    }
-
-    async function saveTraining(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btnSaveTraining');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        const files = Array.from(document.getElementById('trnFotos').files || []).slice(0, 3);
-        const urls = ['', '', ''];
-        for (let i = 0; i < files.length; i++) {
-          const base64 = await fileToBase64(files[i]);
-          const up = await apiFetch('/upload', {
-            method: 'POST',
-            body: JSON.stringify({
-              storageScope: 'checklist',
-              module: 'TRAINING',
-              filename: files[i].name,
-              mimeType: files[i].type || 'image/jpeg',
-              base64
-            })
-          });
-          urls[i] = up.viewUrl || up.directUrl || '';
-        }
-        await apiFetch('/table/training', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: document.getElementById('trnTgl').value,
-            jam_pelaksanaan: document.getElementById('trnJam').value,
-            materi: document.getElementById('trnMateri').value.trim(),
-            jumlah_peserta: Number(document.getElementById('trnJumlah').value),
-            nama_departemen: document.getElementById('trnNamaDept').value.trim(),
-            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
-          })
-        });
-        toast('Data training berhasil disimpan.', 'success');
-        await refreshData();
-      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
-      finally { btn.disabled = false; btn.textContent = 'Simpan Data Training'; }
-      return false;
-    }
-
-    // ========================================================================
-    // MODAL ISI BOX P3K (Pengurangan Stok Anti-Minus)
-    // ========================================================================
-    function openP3kBoxModal(kodeBox, lokasi) {
-      CURRENT_BOX_KODE = kodeBox;
-      document.getElementById('p3kBoxModalSub').textContent = `${kodeBox} — ${lokasi}`;
-      const stockMap = getP3kStockMap();
-      document.getElementById('boxItemSelect').innerHTML = Object.keys(stockMap).map(n =>
-        `<option value="${esc(n)}">${esc(n)} (Stok: ${stockMap[n]})</option>`
-      ).join('');
-      updateBoxItemStockHint();
-      renderP3kBoxItemsList();
-      document.getElementById('p3kBoxModal').classList.remove('hidden');
-    }
-
-    function closeP3kBoxModal() {
-      document.getElementById('p3kBoxModal').classList.add('hidden');
-    }
-
-    function updateBoxItemStockHint() {
-      const nama = document.getElementById('boxItemSelect').value;
-      const stok = getP3kStockMap()[nama] || 0;
-      const hint = document.getElementById('boxItemStockHint');
-      if (stok <= 0) {
-        hint.textContent = 'Stok tidak tersedia (0)';
-        hint.className = 'text-xs mt-1 text-red-400 font-medium';
-      } else {
-        hint.textContent = `Sisa stok tersedia: ${stok}`;
-        hint.className = 'text-xs mt-1 text-emerald-400';
-      }
-    }
-
-    function renderP3kBoxItemsList() {
-      const items = STATE.p3kBoxItems.filter(x => String(x.kode_box) === String(CURRENT_BOX_KODE));
-      document.getElementById('p3kBoxItemsList').innerHTML = renderTable(
-        ['Nama Barang', 'Jumlah'],
-        items.map(x => [esc(x.nama_barang), x.jumlah])
-      );
-    }
-
-    async function saveP3kBoxItem(e) {
-      e.preventDefault();
-      const nama = document.getElementById('boxItemSelect').value;
-      const qty = Number(document.getElementById('boxItemQty').value);
-      const stok = getP3kStockMap()[nama] || 0;
-
-      if (stok <= 0) {
-        toast('Peringatan: Stok tidak tersedia (0).', 'error');
-        return false;
-      }
-      if (qty <= 0 || qty > stok) {
-        toast(`Peringatan: Jumlah melebihi stok tersedia (${stok}).`, 'error');
-        return false;
-      }
-
-      const btn = document.getElementById('btnSaveBoxItem');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        await apiFetch('/table/p3k_box_items', {
-          method: 'POST',
-          body: JSON.stringify({ kode_box: CURRENT_BOX_KODE, nama_barang: nama, jumlah: qty })
-        });
-        await apiFetch('/table/p3k_stock', {
-          method: 'POST',
-          body: JSON.stringify({
-            tanggal: todayISO(),
-            nama_barang: nama,
-            jumlah: -qty,
-            keterangan: `Isi Box P3K: ${CURRENT_BOX_KODE}`
-          })
-        });
-        toast('Barang ditambahkan ke box & stok P3K dikurangi.', 'success');
-        await refreshData();
-        openP3kBoxModal(CURRENT_BOX_KODE, document.getElementById('p3kBoxModalSub').textContent.split(' — ')[1] || '');
       } catch (err) {
-        toast('Gagal menyimpan isi box: ' + err.message, 'error');
+        toast('Gagal menambah kategori: ' + err.message, 'error');
+      }
+    }
+
+    async function saveManualReminder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveReminder');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        await apiFetch('/table/reminders', {
+          method: 'POST',
+          body: JSON.stringify({
+            tanggal_target: document.getElementById('remTgl').value,
+            judul: document.getElementById('remJudul').value.trim(),
+            kategori: document.getElementById('remKategori').value,
+            keterangan: document.getElementById('remKeterangan').value.trim(),
+            status: 'Aktif'
+          })
+        });
+        toast('Reminder manual berhasil disimpan.', 'success');
+        await refreshData();
+      } catch (err) {
+        toast('Gagal menyimpan reminder: ' + err.message, 'error');
       } finally {
-        btn.disabled = false; btn.textContent = 'Masukkan ke Box & Kurangi Stok';
+        btn.disabled = false; btn.textContent = 'Simpan Reminder';
       }
       return false;
     }
