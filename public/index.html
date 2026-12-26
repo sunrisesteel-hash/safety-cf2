@@ -707,30 +707,6 @@
           ]))}`;
       }
 
-      // ---------------------- REMINDER (Termasuk APAR Expired) ----------------------
-      else if (mod.key === 'reminder') {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const expRows = STATE.aparCheck.filter(r => r.tgl_expired).map(r => {
-          const dExp = new Date(String(r.tgl_expired).slice(0, 10) + 'T00:00:00');
-          const diffDays = Math.ceil((dExp - today) / (1000 * 60 * 60 * 24));
-          return { ...r, diffDays };
-        }).filter(r => r.diffDays <= 30).sort((a, b) => a.diffDays - b.diffDays);
-
-        const expHtml = renderTable(
-          ['Kode APAR', 'Lokasi', 'Area', 'Tanggal Expired', 'Status'],
-          expRows.map(r => [
-            esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.area || '-'), fmtDate(r.tgl_expired),
-            r.diffDays <= 0
-              ? `<span class="px-2.5 py-1 rounded-full text-[10px] bg-red-500/20 text-red-300 border border-red-500/40">EXPIRED (${Math.abs(r.diffDays)} hari lalu)</span>`
-              : `<span class="px-2.5 py-1 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40">H-${r.diffDays}</span>`
-          ])
-        );
-        body.innerHTML = `
-          <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-3">Alert APAR Expired / Akan Expired (≤ 30 Hari)</h3>
-          ${expHtml}`;
-      }
-
       // ---------------------- SAFETY PERMIT ----------------------
       else if (mod.key === 'permit') {
         body.innerHTML = `
