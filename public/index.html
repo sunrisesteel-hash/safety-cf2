@@ -909,19 +909,45 @@
         body.innerHTML = `
           <form onsubmit="return saveTraining(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="trnTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <input id="trnJudul" type="text" placeholder="Judul Training / Sertifikasi" required class="${inputCls}" />
-              <input id="trnPeserta" type="text" placeholder="Nama Peserta" required class="${inputCls}" />
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal Pelaksanaan*</label>
+                <input id="trnTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jam Pelaksanaan*</label>
+                <select id="trnJam" required class="${inputCls}">
+                  ${buildTimeOptions('08:00')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Materi*</label>
+                <input id="trnMateri" type="text" placeholder="Materi Training" required class="${inputCls}" />
+              </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <input id="trnTrainer" type="text" placeholder="Trainer / Lembaga" class="${inputCls}" />
-              <input id="trnExpired" type="date" class="${inputCls}" />
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Jumlah Peserta*</label>
+                <input id="trnJumlah" type="number" min="0" value="0" required class="${inputCls}" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Nama-Departemen*</label>
+                <input id="trnNamaDept" type="text" placeholder="Nama - Departemen" required class="${inputCls}" />
+              </div>
             </div>
-            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data Training</button>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Dokumentasi* (Maks. 3 foto, ≤ 1 MB per foto)</label>
+              <input id="trnFotos" type="file" accept="image/*" multiple required onchange="validateAparUseFotos(this)" class="${inputCls}" />
+            </div>
+            <button id="btnSaveTraining" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data Training</button>
           </form>
-          ${renderTable(['Tanggal', 'Judul Training', 'Peserta', 'Trainer', 'Expired'], STATE.training.map(r => [
-            fmtDate(r.tanggal), esc(r.judul || '-'), esc(r.peserta || '-'), esc(r.trainer || '-'), fmtDate(r.tgl_expired)
-          ]))}`;
+          ${renderTable(['Tanggal Pelaksanaan', 'Jam Pelaksanaan', 'Materi', 'Jumlah Peserta', 'Nama-Departemen', 'Dokumentasi'], STATE.training.map(r => {
+            const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
+              .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
+            return [
+              fmtDate(r.tanggal), esc(r.jam_pelaksanaan || '-'), esc(r.materi || r.judul || '-'),
+              esc(r.jumlah_peserta ?? '-'), esc(r.nama_departemen || r.peserta || '-'), links || '-'
+            ];
+          }))}`;
       }
 
       // ---------------------- PLACEHOLDER MODUL LAIN ----------------------
@@ -1321,20 +1347,40 @@
 
     async function saveTraining(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSaveTraining');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
+        const files = Array.from(document.getElementById('trnFotos').files || []).slice(0, 3);
+        const urls = ['', '', ''];
+        for (let i = 0; i < files.length; i++) {
+          const base64 = await fileToBase64(files[i]);
+          const up = await apiFetch('/upload', {
+            method: 'POST',
+            body: JSON.stringify({
+              storageScope: 'checklist',
+              module: 'TRAINING',
+              filename: files[i].name,
+              mimeType: files[i].type || 'image/jpeg',
+              base64
+            })
+          });
+          urls[i] = up.viewUrl || up.directUrl || '';
+        }
         await apiFetch('/table/training', {
           method: 'POST',
           body: JSON.stringify({
             tanggal: document.getElementById('trnTgl').value,
-            judul: document.getElementById('trnJudul').value.trim(),
-            peserta: document.getElementById('trnPeserta').value.trim(),
-            trainer: document.getElementById('trnTrainer').value.trim(),
-            tgl_expired: document.getElementById('trnExpired').value || null
+            jam_pelaksanaan: document.getElementById('trnJam').value,
+            materi: document.getElementById('trnMateri').value.trim(),
+            jumlah_peserta: Number(document.getElementById('trnJumlah').value),
+            nama_departemen: document.getElementById('trnNamaDept').value.trim(),
+            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
           })
         });
         toast('Data training berhasil disimpan.', 'success');
         await refreshData();
       } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Simpan Data Training'; }
       return false;
     }
 
