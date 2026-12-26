@@ -614,13 +614,14 @@
             </div>
             <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Hasil Inspeksi APAR</button>
           </form>
-          ${renderTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Bracket', 'Area', 'Tgl Expired', 'Catatan', 'Inspector'], STATE.aparCheck.map(r => {
+          ${renderTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Bracket', 'Area', 'Tgl Expired', 'Catatan', 'Inspector', 'Reminder'], STATE.aparCheck.map(r => {
             const exp = fmtDate(r.tgl_expired);
             const isExp = r.tgl_expired && exp <= todayStr;
             const expHtml = isExp
               ? `<span class="text-red-400 font-semibold">${esc(exp)} (EXPIRED)</span>`
               : esc(exp);
-            return [fmtDate(r.tanggal_cek), esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.tekanan || '-'), esc(r.bracket || '-'), esc(r.area || '-'), expHtml, esc(r.catatan || '-'), esc(r.inspector || '-')];
+            const remBtn = `<button type="button" onclick="createAparReminder('${esc(r.kode_apar)}', '${esc(r.lokasi || '')}', '${esc(r.area || '')}', '${esc(r.tgl_expired ? exp : fmtDate(r.tanggal_cek))}', '${esc(r.catatan || '')}')" class="px-3 py-1.5 rounded-full text-[11px] btn-gold whitespace-nowrap">Buat Reminder</button>`;
+            return [fmtDate(r.tanggal_cek), esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.tekanan || '-'), esc(r.bracket || '-'), esc(r.area || '-'), expHtml, esc(r.catatan || '-'), esc(r.inspector || '-'), remBtn];
           }))}`;
       } else if (mod.key === 'apar' && tab === 'APAR Use') {
         const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')}</option>`).join('');
@@ -1102,6 +1103,27 @@
         await refreshData();
       } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
+    }
+
+    async function createAparReminder(kodeApar, lokasi, area, targetDate, catatan) {
+      try {
+        const judul = `Cek / Expired APAR ${kodeApar}${lokasi ? ' - ' + lokasi : ''}`;
+        const desc = `${area ? 'Area: ' + area + '. ' : ''}${catatan || 'Pengingat dari APAR Check.'}`;
+        await apiFetch('/table/reminders', {
+          method: 'POST',
+          body: JSON.stringify({
+            judul,
+            kategori: 'APAR',
+            tanggal_target: targetDate || todayISO(),
+            keterangan: desc,
+            status: 'Aktif'
+          })
+        });
+        toast(`Reminder untuk APAR ${kodeApar} berhasil dibuat.`, 'success');
+        await refreshData();
+      } catch (err) {
+        toast('Gagal membuat reminder: ' + err.message, 'error');
+      }
     }
 
     function validateAparUseFotos(input) {
