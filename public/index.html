@@ -167,10 +167,9 @@
 
   <script>
     // ========================================================================
-    // KONFIGURASI BACKEND CLOUDFLARE
+    // KONFIGURASI BACKEND CLOUDFLARE (Bebas API_KEY di sisi browser)
     // ========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalfath2026';
 
     let CURRENT_USER = null;
     let ACTIVE_MODULE_IDX = 1; // Default APAR di tengah
@@ -258,14 +257,17 @@
     async function apiFetch(endpoint, options = {}) {
       const res = await fetch(API_URL + endpoint, {
         ...options,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': API_KEY,
           ...(options.headers || {})
         }
       });
       const json = await res.json().catch(() => ({ success: false, error: 'Respon server tidak valid.' }));
       if (!res.ok || json.success === false) {
+        if (res.status === 401 && endpoint !== '/auth/login') {
+          logout();
+        }
         throw new Error(json.error || `HTTP ${res.status}`);
       }
       return json;
@@ -306,6 +308,7 @@
     }
 
     function logout() {
+      fetch(API_URL + '/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
       localStorage.removeItem('hse_user');
       CURRENT_USER = null;
       document.getElementById('appShell').classList.add('hidden');
