@@ -528,85 +528,26 @@
           </form>
           ${renderTable(['Kode APAR', 'Jenis', 'Kapasitas', 'Keterangan'], STATE.aparStock.map(r => [esc(r.kode_apar), esc(r.jenis), esc(r.kapasitas), esc(r.keterangan || '-')]))}`;
       } else if (mod.key === 'apar' && tab === 'APAR Installed') {
-        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
+        const lokMap = {};
+        STATE.lokasiApar.forEach(l => { lokMap[getKodeLokasi(l)] = getNamaLokasi(l); });
+        const installedMap = {};
+        STATE.aparInstalled.forEach(r => {
+          const k = String(r.kode_apar || '').trim();
+          if (k && !installedMap[k]) {
+            installedMap[k] = lokMap[String(r.kode_lokasi)] || r.nama_lokasi || r.kode_lokasi || '-';
+          }
+        });
+        const aparOpts = STATE.aparStock.map(a => {
+          const k = String(a.kode_apar || '').trim();
+          const usedAt = installedMap[k];
+          const label = `${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})`;
+          return usedAt
+            ? `<option value="${esc(a.kode_apar)}" disabled>${label} [Sudah Terpasang: ${esc(usedAt)}]</option>`
+            : `<option value="${esc(a.kode_apar)}">${label}</option>`;
+        }).join('');
         const lokOpts = STATE.lokasiApar.map(l => {
           const kode = getKodeLokasi(l);
           return `<option value="${esc(kode)}">${esc(formatLokasiLabel(l))}</option>`;
-        }).join('');
-        const lokMap = {};
-        STATE.lokasiApar.forEach(l => { lokMap[getKodeLokasi(l)] = getNamaLokasi(l); });
-        body.innerHTML = `
-          <form onsubmit="return saveAparInstalled(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="instTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <select id="instKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR --</option>${aparOpts}</select>
-              <div class="flex gap-1.5">
-                <select id="instLokasi" required class="${inputCls}">${lokOpts ? `<option value="">-- Pilih Lokasi --</option>${lokOpts}` : `<option value="">-- Belum ada data Master Lokasi --</option>`}</select>
-                <button type="button" onclick="editMasterLokasi()" title="Edit Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs">✎</button>
-                <button type="button" onclick="addMasterLokasi()" title="Tambah Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
-              </div>
-            </div>
-            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data APAR Terpasang</button>
-          </form>
-          ${renderTable(['Tanggal', 'Kode APAR', 'Kode Lokasi', 'Nama Lokasi', 'Update By'], STATE.aparInstalled.map(r => [
-            fmtDate(r.tanggal), esc(r.kode_apar), esc(r.kode_lokasi), esc(lokMap[String(r.kode_lokasi)] || r.nama_lokasi || '-'), esc(r.update_by || '-')
-          ]))}`;
-      } else if (mod.key === 'apar' && tab === 'APAR Check') {
-        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
-        const lokOpts = STATE.lokasiApar.map(l => {
-          const label = formatLokasiLabel(l);
-          return `<option value="${esc(label)}">${esc(label)}</option>`;
-        }).join('');
-        const today = todayISO();
-        body.innerHTML = `
-          <form onsubmit="return saveAparCheck(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="chkTgl" type="date" value="${today}" required class="${inputCls}" />
-              <select id="chkKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR (dari Stock) --</option>${aparOpts}</select>
-              <select id="chkLokasi" required class="${inputCls}">${lokOpts ? `<option value="">-- Pilih Lokasi --</option>${lokOpts}` : `<option value="">-- Belum ada data Master Lokasi --</option>`}</select>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <select id="chkTekanan" class="${inputCls}">
-                <option value="Hijau (Normal)">Tekanan: Hijau (Normal)</option>
-                <option value="Merah (Kurang)">Tekanan: Merah (Kurang)</option>
-                <option value="Kuning (Berlebih)">Tekanan: Kuning (Berlebih)</option>
-              </select>
-              <select id="chkBracket" class="${inputCls}">
-                <option value="Gantungan">Bracket: Gantungan</option>
-                <option value="Roda">Bracket: Roda</option>
-                <option value="Dudukan">Bracket: Dudukan</option>
-              </select>
-              <input id="chkArea" type="text" placeholder="Kolom Area (isian manual)" required class="${inputCls}" />
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal Expired APAR</label>
-                <input id="chkExpired" type="date" class="${inputCls}" />
-              </div>
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Catatan Inspeksi</label>
-                <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="${inputCls}" />
-              </div>
-            </div>
-            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Hasil Inspeksi APAR</button>
-          </form>
-          ${renderTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Bracket', 'Area', 'Tgl Expired', 'Catatan', 'Inspector'], STATE.aparCheck.map(r => {
-            const exp = fmtDate(r.tgl_expired);
-            const isExp = r.tgl_expired && exp <= today;
-            const expHtml = r.tgl_expired
-              ? (isExp ? `<span class="text-red-400 font-semibold">${exp} (EXPIRED)</span>` : exp)
-              : '-';
-            return [
-              fmtDate(r.tanggal_cek), esc(r.kode_apar), esc(r.lokasi || '-'),
-              esc(r.tekanan || '-'), esc(r.bracket || r.segel || '-'), esc(r.area || r.kondisi || '-'),
-              expHtml, esc(r.catatan || '-'), esc(r.inspector || '-')
-            ];
-          }))}`;
-      } else if (mod.key === 'apar' && tab === 'APAR Use') {
-        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
-        const lokOpts = STATE.lokasiApar.map(l => {
-          const label = formatLokasiLabel(l);
-          return `<option value="${esc(label)}">${esc(label)}</option>`;
         }).join('');
         body.innerHTML = `
           <form onsubmit="return saveAparUse(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
@@ -819,12 +760,18 @@
 
     async function saveAparInstalled(e) {
       e.preventDefault();
+      const kodeApar = String(document.getElementById('instKode').value || '').trim();
+      const existing = STATE.aparInstalled.find(r => String(r.kode_apar || '').trim() === kodeApar);
+      if (existing) {
+        toast(`Peringatan: Kode APAR "${kodeApar}" sudah terpasang di lokasi lain.`, 'error');
+        return false;
+      }
       try {
         await apiFetch('/table/apar_installed', {
           method: 'POST',
           body: JSON.stringify({
             tanggal: document.getElementById('instTgl').value,
-            kode_apar: document.getElementById('instKode').value,
+            kode_apar: kodeApar,
             kode_lokasi: document.getElementById('instLokasi').value,
             update_by: CURRENT_USER?.username || 'admin'
           })
