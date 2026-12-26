@@ -1,44 +1,34 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0D10" />
-  <title>HSE Safety Pro — Integrated Safety Command Center</title>
+  <title>HSE Safety Pro — Luxury Dark Dashboard</title>
   <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0B0D10" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#0B0D10',
-            gold: '#D8B774',
-            goldHover: '#C7A35D',
-            elevated: '#141820'
-          },
-          fontFamily: {
-            serif: ['"Playfair Display"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --gold: #E0BD74;
+      --gold-dark: #C8A252;
+      --bg-dark: #0B0D10;
+    }
     html, body {
       max-width: 100vw;
       overflow-x: hidden;
-      background-color: #0B0D10;
-      color: #E5E7EB;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #F4F4F5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', serif;
     }
     .bg-luxury {
-      background-image: linear-gradient(to bottom, rgba(11,13,16,0.78), rgba(11,13,16,0.92)),
+      background-image: linear-gradient(to bottom, rgba(11,13,16,0.78), rgba(11,13,16,0.94)),
         url('./bg.png');
       background-size: cover;
       background-position: center;
@@ -46,205 +36,148 @@
     }
     @media (max-width: 768px) {
       .bg-luxury { background-attachment: scroll; }
-      button, input, select { min-height: 40px; }
+      input, select, textarea, button { min-height: 40px; }
     }
-    .glass {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+    .glass-panel {
+      background: rgba(24, 27, 32, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .safe-bottom {
-      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    .glass-card-active {
+      border: 1px solid rgba(224, 189, 116, 0.75);
+      box-shadow: 0 0 28px rgba(224, 189, 116, 0.22);
     }
-    .carousel-card {
-      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    .btn-gold {
+      background: linear-gradient(135deg, #E6C781 0%, #CFA859 100%);
+      color: #111317;
+      font-weight: 600;
     }
-    .table-wrap {
+    .btn-gold:hover { filter: brightness(1.06); }
+    .table-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(224,189,116,0.35); border-radius: 999px; }
   </style>
 </head>
 <body class="bg-luxury min-h-screen flex flex-col">
 
-  <!-- ===================================================================== -->
-  <!-- HALAMAN LOGIN                                                         -->
-  <!-- ===================================================================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-luxury">
-    <div class="glass w-full max-w-md rounded-3xl p-8 shadow-2xl">
-      <div class="flex flex-col items-center text-center mb-8">
-        <div class="w-16 h-16 rounded-full bg-white text-obsidian flex items-center justify-center border-2 border-gold shadow-lg mb-4">
-          <i data-lucide="shield-check" class="w-8 h-8"></i>
-        </div>
-        <h1 class="font-serif text-3xl font-bold text-white tracking-wide">HSE SAFETY PRO</h1>
-        <p class="text-[11px] uppercase tracking-[0.22em] text-gray-300 mt-1">Integrated Safety Command Center</p>
-      </div>
+  <!-- TOAST NOTIFICATION (Selalu di atas modal) -->
+  <div id="toastBox" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3"></div>
 
+  <!-- LOGIN OVERLAY -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 bg-[#0B0D10]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-8 w-full max-w-md border border-[#E0BD74]/30 shadow-2xl">
+      <div class="text-center mb-6">
+        <h1 class="font-serif-luxury text-3xl text-white">HSE Safety Pro</h1>
+        <p class="text-xs text-zinc-400 mt-1">Masuk untuk mengelola data K3 &amp; Operasional</p>
+      </div>
       <form onsubmit="return handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1.5">Username</label>
-          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username"
-            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-3 text-sm text-white focus:outline-none focus:border-gold transition" />
+          <label class="block text-xs text-zinc-400 mb-1.5">Username</label>
+          <input id="loginUser" type="text" required placeholder="admin"
+            class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white focus:border-[#E0BD74] outline-none" />
         </div>
         <div>
-          <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1.5">Password</label>
-          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
-            class="w-full rounded-xl bg-black/50 border border-white/20 px-4 py-3 text-sm text-white focus:outline-none focus:border-gold transition" />
+          <label class="block text-xs text-zinc-400 mb-1.5">Password</label>
+          <input id="loginPass" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white focus:border-[#E0BD74] outline-none" />
         </div>
-
-        <p id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
-
-        <button id="btnLogin" type="submit"
-          class="w-full rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-3 text-sm flex items-center justify-center gap-2 transition shadow-lg">
-          <span>MASUK DASHBOARD</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
+        <button id="btnLogin" type="submit" class="btn-gold w-full py-3 rounded-xl transition">Masuk</button>
       </form>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APLIKASI UTAMA (DASHBOARD)                                            -->
-  <!-- ===================================================================== -->
-  <div id="appShell" class="hidden flex-1 flex flex-col min-h-screen">
-
-    <!-- TOP HEADER -->
-    <header class="w-full max-w-7xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-full bg-white text-obsidian flex items-center justify-center border-2 border-gold shadow">
-          <i data-lucide="shield-check" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-white leading-tight">HSE Safety Pro</h2>
-          <p id="userBadge" class="text-[11px] uppercase tracking-wider text-gold">USER • ROLE</p>
-        </div>
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 pb-28">
+    <!-- HEADER -->
+    <header class="flex items-center justify-between mb-6 gap-3">
+      <div>
+        <h1 class="font-serif-luxury text-2xl sm:text-3xl text-white tracking-tight">HSE Safety Pro</h1>
+        <p class="text-xs text-zinc-400">Integrated Safety Management • TiDB Cloud</p>
       </div>
-
-      <nav id="topNavIcons" class="hidden lg:flex items-center gap-1 glass rounded-full px-3 py-1.5"></nav>
-
       <div class="flex items-center gap-2">
-        <button onclick="loadFromDatabase(); showToast('Sinkronisasi data terbaru dari TiDB Cloud...')" title="Refresh Data"
-          class="w-10 h-10 rounded-full glass flex items-center justify-center hover:border-gold transition">
-          <i data-lucide="refresh-cw" class="w-4 h-4 text-gold"></i>
-        </button>
-        <button onclick="handleLogout()"
-          class="rounded-full glass px-4 py-2 text-xs font-medium text-white hover:border-rose-400 hover:text-rose-300 flex items-center gap-1.5 transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Keluar</span>
-        </button>
+        <span id="userBadge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs bg-white/5 border border-white/10 text-[#E0BD74]"></span>
+        <button onclick="refreshData()" title="Sinkronisasi Data" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zinc-200">Refresh</button>
+        <button onclick="logout()" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs text-red-300">Keluar</button>
       </div>
     </header>
 
-    <!-- HERO & SEARCH -->
-    <section class="w-full max-w-7xl mx-auto px-4 pt-2 pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.25em] text-gold mb-1">Safety Management System</p>
-        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-white">Pilih Modul Operasional</h1>
-      </div>
-      <div class="relative w-full md:w-72">
-        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="searchInput" type="text" oninput="renderCarousel()" placeholder="Cari modul HSE..."
-          class="w-full rounded-full glass pl-10 pr-4 py-2.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-gold" />
-      </div>
-    </section>
-
-    <!-- INTERACTIVE CENTER-FOCUSED CARD CAROUSEL -->
-    <section class="w-full max-w-7xl mx-auto px-4 py-4">
-      <div class="relative flex items-center justify-center">
-        <button onclick="slideCarousel(-1)" aria-label="Sebelumnya"
-          class="hidden sm:flex z-20 w-10 h-10 rounded-full glass items-center justify-center hover:border-gold hover:text-gold transition mr-3 shrink-0">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
-        </button>
-
-        <div id="carouselTrack" class="flex items-center justify-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar py-4 w-full"></div>
-
-        <button onclick="slideCarousel(1)" aria-label="Berikutnya"
-          class="hidden sm:flex z-20 w-10 h-10 rounded-full glass items-center justify-center hover:border-gold hover:text-gold transition ml-3 shrink-0">
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
-        </button>
-      </div>
+    <!-- CENTER-FOCUSED MODULE CAROUSEL (Muter dari Tengah: 2 kiri - 1 aktif - 2 kanan) -->
+    <section class="relative mb-7">
+      <button onclick="rotateCarousel(-1)" aria-label="Geser Kiri"
+        class="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/70 border border-white/15 text-white hover:border-[#E0BD74] flex items-center justify-center shadow-lg">
+        &#8249;
+      </button>
+      <div id="moduleCarousel" class="flex items-center justify-center gap-3 sm:gap-4 px-10 py-3 overflow-hidden select-none"></div>
+      <button onclick="rotateCarousel(1)" aria-label="Geser Kanan"
+        class="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/70 border border-white/15 text-white hover:border-[#E0BD74] flex items-center justify-center shadow-lg">
+        &#8250;
+      </button>
     </section>
 
     <!-- WORKSPACE PANEL -->
-    <main class="w-full max-w-7xl mx-auto px-4 pb-28 flex-1">
-      <div class="glass rounded-3xl p-4 sm:p-6 shadow-2xl">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/15">
-          <div>
-            <h3 id="wsTitle" class="font-serif text-2xl font-bold text-white">APD</h3>
-            <p id="wsDesc" class="text-xs text-gray-300 mt-0.5">Stock, Request & Report APD</p>
-          </div>
-          <div id="subMenuTabs" class="flex flex-wrap gap-2"></div>
+    <main class="glass-panel rounded-3xl p-4 sm:p-6 flex-1">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+        <div>
+          <h2 id="wsTitle" class="font-serif-luxury text-2xl text-white"></h2>
+          <p id="wsSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
         </div>
-
-        <div id="workspaceContent" class="pt-5 space-y-5"></div>
+        <div id="wsTabs" class="flex flex-wrap gap-2"></div>
       </div>
+      <div id="wsBody"></div>
     </main>
-
-    <!-- BOTTOM CIRCULAR PILL DOCK -->
-    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 safe-bottom">
-      <div id="bottomDock" class="glass rounded-full px-3 py-2 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl"></div>
-    </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-5 right-5 z-[100] glass rounded-2xl px-4 py-3 text-xs text-white border border-gold/40 shadow-2xl"></div>
+  <!-- FLOATING BOTTOM DOCK -->
+  <nav id="bottomDock" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-full px-3 py-2 flex items-center gap-1.5 sm:gap-2 shadow-2xl border border-white/10"></nav>
 
   <!-- MODAL ISI BOX P3K -->
-  <div id="p3kBoxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="glass w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+  <div id="p3kBoxModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto border border-[#E0BD74]/30">
+      <div class="flex items-start justify-between mb-4 pb-3 border-b border-white/10">
         <div>
-          <h4 class="font-serif text-xl font-bold text-white">Isi Box P3K</h4>
-          <p id="p3kBoxModalSub" class="text-xs text-gold mt-0.5">-</p>
+          <h3 class="font-serif-luxury text-xl text-white">Isi Box P3K</h3>
+          <p id="p3kBoxModalSub" class="text-xs text-[#E0BD74] mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeP3kBoxModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center text-white transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button onclick="closeP3kBoxModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm">&times;</button>
       </div>
-
-      <form onsubmit="return saveP3kBoxItem(event)" class="space-y-3 bg-black/30 rounded-2xl p-4 border border-white/10">
-        <input type="hidden" id="p3kBoxModalKode" />
+      <form onsubmit="return saveP3kBoxItem(event)" class="bg-black/35 rounded-2xl p-4 border border-white/10 space-y-3 mb-5">
         <div>
-          <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1">Pilih Barang (dari Stok P3K)</label>
-          <select id="p3kBoxModalItem" required onchange="updateP3kBoxStockHint()"
-            class="w-full rounded-xl bg-black/60 border border-white/20 px-3 py-2.5 text-xs text-white focus:border-gold focus:outline-none">
-          </select>
-          <p id="p3kBoxStockHint" class="text-[11px] text-gold mt-1">Sisa stok tersedia: -</p>
+          <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Pilih Barang (Dari Stok P3K)</label>
+          <select id="boxItemSelect" onchange="updateBoxItemStockHint()" required
+            class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white outline-none focus:border-[#E0BD74]"></select>
+          <p id="boxItemStockHint" class="text-xs mt-1 text-emerald-400"></p>
         </div>
         <div>
-          <label class="block text-[11px] uppercase tracking-wider text-gray-300 mb-1">Jumlah yang Dimasukkan</label>
-          <input id="p3kBoxModalQty" type="number" min="1" required placeholder="Masukkan jumlah"
-            class="w-full rounded-xl bg-black/60 border border-white/20 px-3 py-2.5 text-xs text-white focus:border-gold focus:outline-none" />
+          <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Jumlah Yang Dimasukkan</label>
+          <input id="boxItemQty" type="number" min="1" value="1" required
+            class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white outline-none focus:border-[#E0BD74]" />
         </div>
-        <button type="submit"
-          class="w-full rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-2.5 text-xs transition shadow">
-          Masukkan ke Box &amp; Kurangi Stok
-        </button>
+        <button id="btnSaveBoxItem" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Masukkan ke Box &amp; Kurangi Stok</button>
       </form>
-
-      <div class="space-y-2">
-        <h5 class="text-xs font-semibold uppercase tracking-wider text-gray-300">Isi Barang di Dalam Box</h5>
-        <div id="p3kBoxModalList" class="table-wrap rounded-2xl border border-white/10 bg-black/20"></div>
+      <div>
+        <h4 class="text-xs uppercase tracking-wider text-zinc-400 mb-2">Isi Barang di Dalam Box</h4>
+        <div id="p3kBoxItemsList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI API BACKEND CLOUDFLARE WORKERS
-    // =========================================================================
-    const IS_PREVIEW = false;
+    // ========================================================================
+    // KONFIGURASI BACKEND CLOUDFLARE
+    // ========================================================================
     const API_URL = '/api';
     const API_KEY = 'Hafidzalfath2026';
 
     let CURRENT_USER = null;
-    let ACTIVE_MODULE_INDEX = 0;
-    let ACTIVE_SUB = '';
+    let ACTIVE_MODULE_IDX = 1; // Default APAR di tengah
+    let ACTIVE_SUBTAB = {};
+    let CURRENT_BOX_KODE = '';
 
-    let STATE = {
+    const STATE = {
       masterApd: [], apdStock: [], apdRequest: [],
       lokasiApar: [], aparStock: [], aparInstalled: [], aparCheck: [], aparUse: [],
       masterP3k: [], masterP3kRaw: [], p3kStock: [], p3kBox: [], p3kBoxItems: [], p3kUse: [],
@@ -254,109 +187,108 @@
 
     const MODULES = [
       {
-        key: 'apd', title: 'APD', icon: 'hard-hat',
-        desc: 'Stock, Request & Report APD',
-        image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
-        subs: ['APD Stock', 'APD Request', 'Report APD']
+        key: 'apd', title: 'APD', subtitle: 'Stock, Request & Report APD',
+        icon: '🦺', image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=600&q=80',
+        tabs: ['APD Stock', 'APD Request', 'Report APD']
       },
       {
-        key: 'apar', title: 'APAR', icon: 'flame',
-        desc: 'Stock, Installed, Check & Use',
-        image: './apar.jpeg',
-        subs: ['APAR Stock', 'APAR Installed', 'APAR Check', 'APAR Use']
+        key: 'apar', title: 'APAR', subtitle: 'Stock, Installed, Check & Use',
+        icon: '🔥', image: './apar.jpeg',
+        tabs: ['APAR Stock', 'APAR Installed', 'APAR Check', 'APAR Use']
       },
       {
-        key: 'p3k', title: 'P3K', icon: 'briefcase-medical',
-        desc: 'Stock, Box & Penggunaan P3K',
-        image: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=800&q=80',
-        subs: ['P3K Stock', 'P3K Box', 'P3K Use']
+        key: 'p3k', title: 'P3K', subtitle: 'Stock, Box & Penggunaan P3K',
+        icon: '🧰', image: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=600&q=80',
+        tabs: ['P3K Stock', 'P3K Box', 'P3K Use']
       },
       {
-        key: 'permit', title: 'Safety Permit', icon: 'file-text',
-        desc: 'Izin Kerja & Export Laporan',
-        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',
-        subs: ['Data Safety Permit']
+        key: 'permit', title: 'Safety Permit', subtitle: 'Izin Kerja & Export Laporan',
+        icon: '📄', image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80',
+        tabs: ['Daftar Permit']
       },
       {
-        key: 'accident', title: 'Accident', icon: 'alert-triangle',
-        desc: 'Laporan Insiden (Maks 3 Foto)',
-        image: 'https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=800&q=80',
-        subs: ['Laporan Accident']
+        key: 'accident', title: 'Accident', subtitle: 'Laporan Insiden (Maks 3 Foto)',
+        icon: '⚠️', image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
+        tabs: ['Laporan Insiden']
       },
       {
-        key: 'training', title: 'Training', icon: 'graduation-cap',
-        desc: 'Pelatihan K3 & Sertifikasi',
-        image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80',
-        subs: ['Data Training']
+        key: 'training', title: 'Training', subtitle: 'Pelatihan & Sertifikasi K3',
+        icon: '🎓', image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80',
+        tabs: ['Data Training']
       },
       {
-        key: 'reminder', title: 'Reminder', icon: 'calendar-clock',
-        desc: 'Kalender, Pop-up & Alert Expired',
-        image: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80',
-        subs: ['Daftar Reminder']
+        key: 'reminder', title: 'Reminder', subtitle: 'Alert Expired & Jadwal K3',
+        icon: '📅', image: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=600&q=80',
+        tabs: ['Daftar Reminder']
       }
     ];
 
-    // =========================================================================
-    // HELPER & API FETCH
-    // =========================================================================
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, s => ({
+    const inputCls = 'w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#E0BD74]';
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function fmtDate(val) {
+      if (!val) return '-';
+      return String(val).slice(0, 10);
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
     }
 
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      if (!el) return;
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-red-950/90 border-red-500/60 text-red-200'
+        : type === 'success'
+          ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-200'
+          : 'bg-zinc-900/95 border-[#E0BD74]/50 text-zinc-100';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs shadow-xl backdrop-blur-md transition-all ${color}`;
       el.textContent = msg;
-      el.className = `fixed top-5 right-5 z-[100] glass rounded-2xl px-4 py-3 text-xs shadow-2xl border ${isError ? 'border-rose-400/60 text-rose-200 bg-rose-950/90' : 'border-gold/50 text-white'}`;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 4000);
     }
 
     async function apiFetch(endpoint, options = {}) {
-      const headers = {
-        'Content-Type': 'application/json',
-        'x-api-key': API_KEY,
-        ...(options.headers || {})
-      };
-      const resp = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || data.success === false) {
-        throw new Error(data.error || `HTTP ${resp.status}`);
+      const res = await fetch(API_URL + endpoint, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': API_KEY,
+          ...(options.headers || {})
+        }
+      });
+      const json = await res.json().catch(() => ({ success: false, error: 'Respon server tidak valid.' }));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.error || `HTTP ${res.status}`);
       }
-      return data;
+      return json;
     }
 
-    function fileToBase64(file) {
+    async function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const res = String(reader.result || '');
-          const idx = res.indexOf(',');
-          resolve(idx >= 0 ? res.slice(idx + 1) : res);
-        };
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    // =========================================================================
-    // LOGIN / LOGOUT
-    // =========================================================================
+    // ========================================================================
+    // AUTH & BOOTSTRAP
+    // ========================================================================
     async function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
-
+      const btn = document.getElementById('btnLogin');
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      btn.disabled = true; btn.textContent = 'Memverifikasi...';
       try {
         const res = await apiFetch('/auth/login', {
           method: 'POST',
@@ -366,285 +298,247 @@
         localStorage.setItem('hse_user', JSON.stringify(CURRENT_USER));
         enterApp();
       } catch (err) {
-        errEl.textContent = err.message || 'Login gagal.';
-        errEl.classList.remove('hidden');
+        toast('Login gagal: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk';
       }
       return false;
     }
 
-    function handleLogout() {
+    function logout() {
       localStorage.removeItem('hse_user');
       CURRENT_USER = null;
       document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('bottomDock').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.remove('hidden');
     }
 
     async function enterApp() {
-      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      document.getElementById('userBadge').textContent = `${CURRENT_USER?.full_name || CURRENT_USER?.username || 'USER'} • ${(CURRENT_USER?.role || 'STAFF').toUpperCase()}`;
-      ACTIVE_SUB = MODULES[ACTIVE_MODULE_INDEX].subs[0];
-      renderNavs();
+      document.getElementById('bottomDock').classList.remove('hidden');
+      document.getElementById('userBadge').textContent = `${CURRENT_USER.username} (${CURRENT_USER.role || 'user'})`;
       renderCarousel();
-      await loadFromDatabase();
-      if (window.lucide) lucide.createIcons();
+      renderDock();
+      await refreshData();
     }
 
-    async function loadFromDatabase() {
+    async function refreshData() {
       try {
         const res = await apiFetch('/bootstrap');
         const d = res.data || {};
-        STATE = {
-          masterApd: d.masterApd || [],
-          apdStock: d.apdStock || [],
-          apdRequest: d.apdRequest || [],
-          lokasiApar: d.lokasiApar || [],
-          aparStock: d.aparStock || [],
-          aparInstalled: d.aparInstalled || [],
-          aparCheck: d.aparCheck || [],
-          aparUse: d.aparUse || [],
-          masterP3kRaw: d.masterP3k || [],
-          masterP3k: (d.masterP3k || []).map(x => typeof x === 'string' ? x : x.nama_barang).filter(Boolean),
-          p3kStock: d.p3kStock || [],
-          p3kBox: d.p3kBox || [],
-          p3kBoxItems: d.p3kBoxItems || [],
-          p3kUse: d.p3kUse || [],
-          safetyPermit: d.safetyPermit || [],
-          accident: d.accident || [],
-          training: d.training || [],
-          remCategories: d.remCategories || [],
-          reminders: d.reminders || []
-        };
+        STATE.masterApd = d.masterApd || [];
+        STATE.apdStock = d.apdStock || [];
+        STATE.apdRequest = d.apdRequest || [];
+        STATE.lokasiApar = d.lokasiApar || [];
+        STATE.aparStock = d.aparStock || [];
+        STATE.aparInstalled = d.aparInstalled || [];
+        STATE.aparCheck = d.aparCheck || [];
+        STATE.aparUse = d.aparUse || [];
+        STATE.masterP3kRaw = d.masterP3k || [];
+        STATE.masterP3k = STATE.masterP3kRaw.map(x => x.nama_barang);
+        STATE.p3kStock = d.p3kStock || [];
+        STATE.p3kBox = d.p3kBox || [];
+        STATE.p3kBoxItems = d.p3kBoxItems || [];
+        STATE.p3kUse = d.p3kUse || [];
+        STATE.safetyPermit = d.safetyPermit || [];
+        STATE.accident = d.accident || [];
+        STATE.training = d.training || [];
+        STATE.remCategories = d.remCategories || [];
+        STATE.reminders = d.reminders || [];
         renderWorkspace();
       } catch (err) {
-        showToast('Gagal memuat data: ' + err.message, true);
-        renderWorkspace();
+        toast('Gagal memuat data: ' + err.message, 'error');
       }
     }
 
-    // =========================================================================
-    // NAVIGASI, CAROUSEL & DOCK
-    // =========================================================================
-    function renderNavs() {
-      const topNav = document.getElementById('topNavIcons');
-      const dock = document.getElementById('bottomDock');
-      topNav.innerHTML = MODULES.map((m, i) => `
-        <button onclick="selectModule(${i})" title="${esc(m.title)}"
-          class="w-9 h-9 rounded-full flex items-center justify-center transition ${i === ACTIVE_MODULE_INDEX ? 'bg-gold text-obsidian' : 'text-gray-300 hover:text-white'}">
-          <i data-lucide="${m.icon}" class="w-4 h-4"></i>
-        </button>`).join('');
-
-      dock.innerHTML = MODULES.map((m, i) => `
-        <button onclick="selectModule(${i})" title="${esc(m.title)}"
-          class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition ${i === ACTIVE_MODULE_INDEX ? 'bg-gold text-obsidian scale-110 shadow-lg' : 'text-gray-300 hover:text-white'}">
-          <i data-lucide="${m.icon}" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-        </button>`).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderCarousel() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const track = document.getElementById('carouselTrack');
-
-      let itemsToRender = [];
-      if (q) {
-        itemsToRender = MODULES.map((m, idx) => ({ m, idx, offset: idx === ACTIVE_MODULE_INDEX ? 0 : 1 }))
-          .filter(({ m }) => m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
-      } else {
-        // Center-Focused Circular Carousel: 2 kiri, 1 aktif di tengah, 2 kanan (muter terus)
-        const total = MODULES.length;
-        for (let offset = -2; offset <= 2; offset++) {
-          const idx = (ACTIVE_MODULE_INDEX + offset + total) % total;
-          itemsToRender.push({ m: MODULES[idx], idx, offset });
-        }
-      }
-
-      track.innerHTML = itemsToRender.map(({ m, idx, offset }) => {
-        const active = offset === 0;
-        const absOff = Math.abs(offset);
-        const sizeCls = active
-          ? 'border-gold w-56 sm:w-64 h-64 sm:h-72 opacity-100 scale-100 shadow-2xl z-10'
-          : absOff === 1
-            ? 'border-white/20 w-44 sm:w-48 h-52 sm:h-56 opacity-70 hover:opacity-95'
-            : 'border-white/10 w-36 sm:w-40 h-44 sm:h-48 opacity-40 hover:opacity-75 hidden md:block';
-
-        return `
-          <div onclick="selectModule(${idx})"
-            class="carousel-card cursor-pointer shrink-0 relative overflow-hidden rounded-3xl border ${sizeCls}">
-            <img src="${esc(m.image)}" alt="${esc(m.title)}" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
-            <div class="absolute top-3 left-3 w-9 h-9 rounded-xl glass flex items-center justify-center text-gold">
-              <i data-lucide="${m.icon}" class="w-4 h-4"></i>
-            </div>
-            <div class="absolute top-3 right-3 rounded-full bg-black/60 border border-white/20 px-2.5 py-1 text-[10px] text-white font-semibold">
-              ${m.subs.length} MENU
-            </div>
-            <div class="absolute bottom-4 left-4 right-4">
-              <h3 class="font-serif text-xl font-bold text-white">${esc(m.title)}</h3>
-              <p class="text-[11px] text-gray-300 line-clamp-2 mt-0.5">${esc(m.desc)}</p>
-            </div>
-          </div>`;
-      }).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function slideCarousel(dir) {
-      ACTIVE_MODULE_INDEX = (ACTIVE_MODULE_INDEX + dir + MODULES.length) % MODULES.length;
-      ACTIVE_SUB = MODULES[ACTIVE_MODULE_INDEX].subs[0];
-      renderNavs();
+    // ========================================================================
+    // CAROUSEL (Muter terus dari tengah: 2 kiri - 1 tengah - 2 kanan) & DOCK
+    // ========================================================================
+    function rotateCarousel(delta) {
+      const len = MODULES.length;
+      ACTIVE_MODULE_IDX = (ACTIVE_MODULE_IDX + delta + len) % len;
       renderCarousel();
+      renderDock();
       renderWorkspace();
     }
 
     function selectModule(idx) {
-      ACTIVE_MODULE_INDEX = idx;
-      ACTIVE_SUB = MODULES[idx].subs[0];
-      renderNavs();
+      ACTIVE_MODULE_IDX = idx;
       renderCarousel();
+      renderDock();
       renderWorkspace();
     }
 
-    function selectSub(sub) {
-      ACTIVE_SUB = sub;
-      renderWorkspace();
+    function renderCarousel() {
+      const wrap = document.getElementById('moduleCarousel');
+      const len = MODULES.length;
+      const offsets = [-2, -1, 0, 1, 2];
+      wrap.innerHTML = offsets.map(off => {
+        const idx = (ACTIVE_MODULE_IDX + off + len) % len;
+        const m = MODULES[idx];
+        const isCenter = off === 0;
+        const hideMobile = Math.abs(off) === 2 ? 'hidden md:flex' : 'flex';
+        const sizeCls = isCenter
+          ? 'w-44 sm:w-52 h-56 sm:h-64 glass-card-active opacity-100 scale-100 z-10'
+          : Math.abs(off) === 1
+            ? 'w-32 sm:w-40 h-44 sm:h-52 opacity-75 scale-95 hover:opacity-95'
+            : 'w-28 sm:w-32 h-36 sm:h-44 opacity-45 scale-90 hover:opacity-75';
+        return `
+          <button onclick="selectModule(${idx})"
+            class="${hideMobile} ${sizeCls} relative rounded-3xl overflow-hidden flex-col justify-end text-left p-4 transition-all duration-300 shrink-0 border border-white/10">
+            <img src="${m.image}" alt="${m.title}" onerror="this.style.display='none'"
+              class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/15"></div>
+            <div class="relative z-10">
+              <span class="text-lg mb-1 block">${m.icon}</span>
+              <h3 class="font-serif-luxury ${isCenter ? 'text-xl' : 'text-base'} text-white leading-tight">${m.title}</h3>
+              <p class="text-[10px] text-zinc-300 line-clamp-2 mt-0.5">${m.subtitle}</p>
+            </div>
+          </button>`;
+      }).join('');
     }
 
-    // =========================================================================
-    // RENDER WORKSPACE
-    // =========================================================================
-    function renderTable(headers, rowsHtml) {
-      if (!rowsHtml || !rowsHtml.trim()) {
-        return `<div class="rounded-2xl border border-white/10 bg-black/25 p-6 text-center text-xs text-gray-400">Belum ada data tersimpan di database.</div>`;
+    function renderDock() {
+      const dock = document.getElementById('bottomDock');
+      dock.innerHTML = MODULES.map((m, i) => {
+        const active = i === ACTIVE_MODULE_IDX;
+        return `
+          <button onclick="selectModule(${i})" title="${m.title}"
+            class="w-10 h-10 rounded-full flex items-center justify-center text-base transition ${active ? 'btn-gold shadow-lg scale-110' : 'text-zinc-300 hover:bg-white/10'}">
+            ${m.icon}
+          </button>`;
+      }).join('');
+    }
+
+    // ========================================================================
+    // HELPER RENDER TABEL & STOK
+    // ========================================================================
+    function renderTable(headers, rows) {
+      if (!rows.length) {
+        return `<div class="rounded-2xl border border-white/10 bg-black/25 p-8 text-center text-sm text-zinc-400">Belum ada data tersimpan di database.</div>`;
       }
       return `
-        <div class="table-wrap rounded-2xl border border-white/10 bg-black/25">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-white/5 text-[11px] uppercase tracking-wider text-gray-300">
-              <tr>${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${esc(h)}</th>`).join('')}</tr>
+        <div class="table-scroll rounded-2xl border border-white/10 bg-black/25">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-white/5 text-zinc-300 uppercase text-[10px] tracking-wider">
+              <tr>${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${h}</th>`).join('')}</tr>
             </thead>
-            <tbody class="divide-y divide-white/10">${rowsHtml}</tbody>
+            <tbody class="divide-y divide-white/5">
+              ${rows.map(r => `<tr class="hover:bg-white/[0.03]">${r.map(c => `<td class="px-4 py-3 whitespace-nowrap text-zinc-200">${c}</td>`).join('')}</tr>`).join('')}
+            </tbody>
           </table>
         </div>`;
     }
 
-    function getLokasiName(kodeLokasi) {
-      const f = STATE.lokasiApar.find(l => String(l.kode_lokasi) === String(kodeLokasi));
-      return f ? (f.nama_lokasi || '-') : '-';
-    }
-
     function getP3kStockMap() {
       const map = {};
-      (STATE.p3kStock || []).forEach(row => {
-        const nama = String(row.nama_barang || '').trim();
-        if (!nama) return;
-        map[nama] = (map[nama] || 0) + Number(row.jumlah || 0);
+      STATE.masterP3k.forEach(nama => { map[nama] = 0; });
+      STATE.p3kStock.forEach(r => {
+        const n = r.nama_barang || '';
+        if (!n) return;
+        map[n] = (map[n] || 0) + Number(r.jumlah || 0);
       });
       return map;
     }
 
+    // ========================================================================
+    // WORKSPACE RENDERER
+    // ========================================================================
     function renderWorkspace() {
-      const mod = MODULES[ACTIVE_MODULE_INDEX];
+      const mod = MODULES[ACTIVE_MODULE_IDX];
       document.getElementById('wsTitle').textContent = mod.title;
-      document.getElementById('wsDesc').textContent = mod.desc;
-      document.getElementById('subMenuTabs').innerHTML = mod.subs.map(s => `
-        <button onclick="selectSub('${esc(s)}')"
-          class="rounded-full px-4 py-1.5 text-xs font-medium transition ${s === ACTIVE_SUB ? 'bg-gold text-obsidian shadow' : 'bg-white/10 text-gray-200 hover:bg-white/20'}">
-          ${esc(s)}
+      document.getElementById('wsSubtitle').textContent = mod.subtitle;
+
+      if (!ACTIVE_SUBTAB[mod.key]) ACTIVE_SUBTAB[mod.key] = mod.tabs[0];
+      const tab = ACTIVE_SUBTAB[mod.key];
+
+      document.getElementById('wsTabs').innerHTML = mod.tabs.map(t => `
+        <button onclick="ACTIVE_SUBTAB['${mod.key}']='${t}'; renderWorkspace();"
+          class="px-3.5 py-2 rounded-full text-xs font-medium transition ${t === tab ? 'btn-gold' : 'bg-white/5 text-zinc-300 hover:bg-white/10 border border-white/10'}">
+          ${t}
         </button>`).join('');
 
-      const ws = document.getElementById('workspaceContent');
-      const inputCls = 'w-full rounded-xl bg-black/50 border border-white/20 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold';
-      const btnCls = 'w-full rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold py-3 text-xs transition shadow-lg';
+      const body = document.getElementById('wsBody');
 
-      // -------------------- APD --------------------
-      if (mod.key === 'apd' && ACTIVE_SUB === 'APD Stock') {
-        const apdOpts = STATE.masterApd.map(x => `<option value="${esc(x.nama_barang)}">${esc(x.nama_barang)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveApdStock(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
+      // ---------------------- APD ----------------------
+      if (mod.key === 'apd' && tab === 'APD Stock') {
+        const opts = STATE.masterApd.map(x => `<option value="${esc(x.nama_barang)}">${esc(x.nama_barang)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveApdStock(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input id="apdStockTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="apdStTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
               <div class="flex gap-1.5">
-                <select id="apdStockNama" required class="${inputCls}">${apdOpts || '<option value="">-- Tambah Barang --</option>'}</select>
-                <button type="button" onclick="addMasterApd()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white" title="Tambah">+</button>
+                <select id="apdStNama" required class="${inputCls}">${opts || '<option value="">-- Tambah Barang --</option>'}</select>
+                <button type="button" onclick="addMasterApd()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
               </div>
-              <input id="apdStockQty" type="number" required placeholder="Jumlah (+/-)" class="${inputCls}" />
-              <input id="apdStockKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
+              <input id="apdStJml" type="number" placeholder="Jumlah" required class="${inputCls}" />
+              <input id="apdStKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
             </div>
-            <button type="submit" class="${btnCls}">Simpan Stock APD</button>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Stock APD</button>
           </form>
-          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'], STATE.apdStock.map(r => `
-            <tr><td class="px-4 py-3">${esc(r.tanggal)}</td><td class="px-4 py-3 text-white">${esc(r.nama_barang)}</td><td class="px-4 py-3 text-gold font-semibold">${esc(r.jumlah)}</td><td class="px-4 py-3">${esc(r.keterangan || '-')}</td></tr>
-          `).join(''))}`;
-
-      } else if (mod.key === 'apd' && ACTIVE_SUB === 'APD Request') {
-        const apdOpts = STATE.masterApd.map(x => `<option value="${esc(x.nama_barang)}">${esc(x.nama_barang)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveApdReq(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
+          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'], STATE.apdStock.map(r => [fmtDate(r.tanggal), esc(r.nama_barang), r.jumlah, esc(r.keterangan || '-')]))}`;
+      } else if (mod.key === 'apd' && tab === 'APD Request') {
+        const opts = STATE.masterApd.map(x => `<option value="${esc(x.nama_barang)}">${esc(x.nama_barang)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveApdReq(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input id="apdReqTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <select id="apdReqNama" required class="${inputCls}">${apdOpts || '<option value="">-- Pilih Barang --</option>'}</select>
-              <input id="apdReqQty" type="number" min="1" required placeholder="Jumlah" class="${inputCls}" />
-              <input id="apdReqPeminta" type="text" required placeholder="Nama Peminta" class="${inputCls}" />
+              <input id="apdRqTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="apdRqNama" type="text" placeholder="Nama Pemohon" required class="${inputCls}" />
+              <select id="apdRqBarang" required class="${inputCls}">${opts}</select>
+              <input id="apdRqJml" type="number" min="1" value="1" required class="${inputCls}" />
             </div>
-            <button type="submit" class="${btnCls}">Simpan Request APD</button>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Request APD</button>
           </form>
-          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Peminta'], STATE.apdRequest.map(r => `
-            <tr><td class="px-4 py-3">${esc(r.tanggal)}</td><td class="px-4 py-3 text-white">${esc(r.nama_barang)}</td><td class="px-4 py-3 text-gold font-semibold">${esc(r.jumlah)}</td><td class="px-4 py-3">${esc(r.peminta || '-')}</td></tr>
-          `).join(''))}`;
+          ${renderTable(['Tanggal', 'Pemohon', 'Barang', 'Jumlah'], STATE.apdRequest.map(r => [fmtDate(r.tanggal), esc(r.nama_pemohon || r.pemohon || '-'), esc(r.nama_barang), r.jumlah]))}`;
+      } else if (mod.key === 'apd' && tab === 'Report APD') {
+        const stockMap = {};
+        STATE.apdStock.forEach(r => { stockMap[r.nama_barang] = (stockMap[r.nama_barang] || 0) + Number(r.jumlah || 0); });
+        STATE.apdRequest.forEach(r => { stockMap[r.nama_barang] = (stockMap[r.nama_barang] || 0) - Number(r.jumlah || 0); });
+        const rows = Object.keys(stockMap).map(k => [esc(k), stockMap[k]]);
+        body.innerHTML = renderTable(['Nama Barang APD', 'Sisa Stok'], rows);
+      }
 
-      } else if (mod.key === 'apd' && ACTIVE_SUB === 'Report APD') {
-        const map = {};
-        STATE.apdStock.forEach(r => { map[r.nama_barang] = (map[r.nama_barang] || 0) + Number(r.jumlah || 0); });
-        ws.innerHTML = renderTable(['Nama Barang APD', 'Total Saldo Stok'], Object.entries(map).map(([k, v]) => `
-          <tr><td class="px-4 py-3 text-white">${esc(k)}</td><td class="px-4 py-3 text-gold font-semibold">${v}</td></tr>
-        `).join(''));
-
-      // -------------------- APAR --------------------
-      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Stock') {
-        ws.innerHTML = `
-          <form onsubmit="return saveAparStock(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="aparStkKode" type="text" required placeholder="Kode APAR (misal: 1)" class="${inputCls}" />
-              <input id="aparStkJenis" type="text" required placeholder="Jenis / Media (misal: Powder 6kg)" class="${inputCls}" />
-              <input id="aparStkKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
+      // ---------------------- APAR ----------------------
+      else if (mod.key === 'apar' && tab === 'APAR Stock') {
+        body.innerHTML = `
+          <form onsubmit="return saveAparStock(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input id="aparKode" type="text" placeholder="Kode APAR (mis. 1)" required class="${inputCls}" />
+              <input id="aparJenis" type="text" placeholder="Jenis (Powder / CO2)" required class="${inputCls}" />
+              <input id="aparKapasitas" type="text" placeholder="Kapasitas (mis. 6kg)" required class="${inputCls}" />
+              <input id="aparKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
             </div>
-            <button type="submit" class="${btnCls}">Simpan Stock APAR</button>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Stock APAR</button>
           </form>
-          ${renderTable(['Kode APAR', 'Jenis / Media', 'Keterangan'], STATE.aparStock.map(r => `
-            <tr><td class="px-4 py-3 text-gold font-semibold">${esc(r.kode_apar)}</td><td class="px-4 py-3 text-white">${esc(r.jenis || r.media || '-')}</td><td class="px-4 py-3">${esc(r.keterangan || '-')}</td></tr>
-          `).join(''))}`;
-
-      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Installed') {
-        const aparOpts = STATE.aparStock.map(x => `<option value="${esc(x.kode_apar)}">${esc(x.kode_apar)} — ${esc(x.jenis || x.media || 'APAR')}</option>`).join('');
-        const lokOpts = STATE.lokasiApar.map(x => `<option value="${esc(x.kode_lokasi)}">${esc(x.nama_lokasi)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveAparInstalled(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
+          ${renderTable(['Kode APAR', 'Jenis', 'Kapasitas', 'Keterangan'], STATE.aparStock.map(r => [esc(r.kode_apar), esc(r.jenis), esc(r.kapasitas), esc(r.keterangan || '-')]))}`;
+      } else if (mod.key === 'apar' && tab === 'APAR Installed') {
+        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
+        const lokOpts = STATE.lokasiApar.map(l => `<option value="${esc(l.kode_lokasi)}">${esc(l.nama_lokasi)}</option>`).join('');
+        const lokMap = {};
+        STATE.lokasiApar.forEach(l => { lokMap[String(l.kode_lokasi)] = l.nama_lokasi; });
+        body.innerHTML = `
+          <form onsubmit="return saveAparInstalled(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <input id="instTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
               <select id="instKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR --</option>${aparOpts}</select>
               <div class="flex gap-1.5">
                 <select id="instLokasi" required class="${inputCls}"><option value="">-- Pilih Lokasi --</option>${lokOpts}</select>
-                <button type="button" onclick="editLokasiApar()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white" title="Edit Lokasi"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="addLokasiApar()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white" title="Tambah Lokasi">+</button>
+                <button type="button" onclick="editMasterLokasi()" title="Edit Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs">✎</button>
+                <button type="button" onclick="addMasterLokasi()" title="Tambah Lokasi" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
               </div>
             </div>
-            <button type="submit" class="${btnCls}">Simpan Data APAR Terpasang</button>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data APAR Terpasang</button>
           </form>
-          ${renderTable(['Tanggal', 'Kode APAR', 'Kode Lokasi', 'Nama Lokasi', 'Update By'], STATE.aparInstalled.map(r => `
-            <tr>
-              <td class="px-4 py-3">${esc(r.tanggal)}</td>
-              <td class="px-4 py-3 text-white font-semibold">${esc(r.kode_apar)}</td>
-              <td class="px-4 py-3">${esc(r.kode_lokasi)}</td>
-              <td class="px-4 py-3 text-gold">${esc(getLokasiName(r.kode_lokasi))}</td>
-              <td class="px-4 py-3">${esc(r.update_by || '-')}</td>
-            </tr>`).join(''))}`;
-
-      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Check') {
-        const aparOpts = STATE.aparStock.map(x => `<option value="${esc(x.kode_apar)}">${esc(x.kode_apar)} — ${esc(x.jenis || x.media || 'APAR')}</option>`).join('');
-        const lokOpts = STATE.lokasiApar.map(x => `<option value="${esc(x.nama_lokasi)}">${esc(x.nama_lokasi)}</option>`).join('');
+          ${renderTable(['Tanggal', 'Kode APAR', 'Kode Lokasi', 'Nama Lokasi', 'Update By'], STATE.aparInstalled.map(r => [
+            fmtDate(r.tanggal), esc(r.kode_apar), esc(r.kode_lokasi), esc(lokMap[String(r.kode_lokasi)] || r.nama_lokasi || '-'), esc(r.update_by || '-')
+          ]))}`;
+      } else if (mod.key === 'apar' && tab === 'APAR Check') {
+        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
+        const lokOpts = STATE.lokasiApar.map(l => `<option value="${esc(l.nama_lokasi)}">${esc(l.nama_lokasi)}</option>`).join('');
         const today = todayISO();
-        ws.innerHTML = `
-          <form onsubmit="return saveAparCheck(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
+        body.innerHTML = `
+          <form onsubmit="return saveAparCheck(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <input id="chkTgl" type="date" value="${today}" required class="${inputCls}" />
               <select id="chkKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR (dari Stock) --</option>${aparOpts}</select>
@@ -653,215 +547,166 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <select id="chkTekanan" class="${inputCls}">
                 <option value="Hijau (Normal)">Tekanan: Hijau (Normal)</option>
-                <option value="Kuning (Kurang)">Tekanan: Kuning (Kurang)</option>
-                <option value="Merah (Habis)">Tekanan: Merah (Habis)</option>
+                <option value="Merah (Kurang)">Tekanan: Merah (Kurang)</option>
+                <option value="Kuning (Berlebih)">Tekanan: Kuning (Berlebih)</option>
               </select>
-              <select id="chkSegel" class="${inputCls}">
-                <option value="Baik">Segel/Pin: Baik</option>
-                <option value="Rusak/Putus">Segel/Pin: Rusak/Putus</option>
+              <select id="chkBracket" class="${inputCls}">
+                <option value="Gantungan">Bracket: Gantungan</option>
+                <option value="Roda">Bracket: Roda</option>
+                <option value="Dudukan">Bracket: Dudukan</option>
               </select>
-              <select id="chkKondisi" class="${inputCls}">
-                <option value="Baik">Hasil: Baik</option>
-                <option value="Perlu Perbaikan">Hasil: Perlu Perbaikan</option>
-              </select>
+              <input id="chkArea" type="text" placeholder="Kolom Area (isian manual)" required class="${inputCls}" />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[10px] uppercase tracking-wider text-gray-400 mb-1">Tanggal Expired APAR</label>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Tanggal Expired APAR</label>
                 <input id="chkExpired" type="date" class="${inputCls}" />
               </div>
               <div>
-                <label class="block text-[10px] uppercase tracking-wider text-gray-400 mb-1">Catatan Inspeksi</label>
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Catatan Inspeksi</label>
                 <input id="chkCatatan" type="text" placeholder="Catatan inspeksi (opsional)" class="${inputCls}" />
               </div>
             </div>
-            <button type="submit" class="${btnCls}">Simpan Hasil Inspeksi APAR</button>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Hasil Inspeksi APAR</button>
           </form>
-          ${renderTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Segel/Pin', 'Hasil', 'Tgl Expired', 'Catatan', 'Inspector'], STATE.aparCheck.map(r => {
-            const exp = r.tgl_expired ? String(r.tgl_expired).slice(0, 10) : '';
-            const isExp = exp && exp <= today;
-            return `<tr>
-              <td class="px-4 py-3">${esc(r.tanggal_cek)}</td>
-              <td class="px-4 py-3 text-white font-semibold">${esc(r.kode_apar)}</td>
-              <td class="px-4 py-3">${esc(r.lokasi || '-')}</td>
-              <td class="px-4 py-3">${esc(r.tekanan || '-')}</td>
-              <td class="px-4 py-3">${esc(r.segel || '-')}</td>
-              <td class="px-4 py-3">${esc(r.kondisi || '-')}</td>
-              <td class="px-4 py-3 ${isExp ? 'text-rose-400 font-semibold' : ''}">${exp ? esc(exp) + (isExp ? ' (EXPIRED)' : '') : '-'}</td>
-              <td class="px-4 py-3">${esc(r.catatan || '-')}</td>
-              <td class="px-4 py-3">${esc(r.inspector || '-')}</td>
-            </tr>`;
-          }).join(''))}`;
-
-      } else if (mod.key === 'apar' && ACTIVE_SUB === 'APAR Use') {
-        const aparOpts = STATE.aparStock.map(x => `<option value="${esc(x.kode_apar)}">${esc(x.kode_apar)} — ${esc(x.jenis || x.media || 'APAR')}</option>`).join('');
-        const lokOpts = STATE.lokasiApar.map(x => `<option value="${esc(x.nama_lokasi)}">${esc(x.nama_lokasi)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveAparUse(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
+          ${renderTable(['Tanggal Cek', 'Kode APAR', 'Lokasi', 'Tekanan', 'Bracket', 'Area', 'Tgl Expired', 'Catatan', 'Inspector'], STATE.aparCheck.map(r => {
+            const exp = fmtDate(r.tgl_expired);
+            const isExp = r.tgl_expired && exp <= today;
+            const expHtml = r.tgl_expired
+              ? (isExp ? `<span class="text-red-400 font-semibold">${exp} (EXPIRED)</span>` : exp)
+              : '-';
+            return [
+              fmtDate(r.tanggal_cek), esc(r.kode_apar), esc(r.lokasi || '-'),
+              esc(r.tekanan || '-'), esc(r.bracket || r.segel || '-'), esc(r.area || r.kondisi || '-'),
+              expHtml, esc(r.catatan || '-'), esc(r.inspector || '-')
+            ];
+          }))}`;
+      } else if (mod.key === 'apar' && tab === 'APAR Use') {
+        const aparOpts = STATE.aparStock.map(a => `<option value="${esc(a.kode_apar)}">${esc(a.kode_apar)} — ${esc(a.jenis || '')} (${esc(a.kapasitas || '')})</option>`).join('');
+        const lokOpts = STATE.lokasiApar.map(l => `<option value="${esc(l.nama_lokasi)}">${esc(l.nama_lokasi)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveAparUse(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <input id="useTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
               <select id="useKode" required class="${inputCls}"><option value="">-- Pilih Kode APAR (dari Stock) --</option>${aparOpts}</select>
               <select id="useLokasi" required class="${inputCls}"><option value="">-- Pilih Lokasi --</option>${lokOpts}</select>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <input id="usePengguna" type="text" required placeholder="Nama Pengguna" class="${inputCls}" />
-              <input id="useAlasan" type="text" required placeholder="Alasan / Kejadian Penggunaan" class="${inputCls}" />
+              <input id="usePengguna" type="text" placeholder="Nama Pengguna" required class="${inputCls}" />
+              <input id="useAlasan" type="text" placeholder="Alasan / Kejadian Penggunaan" required class="${inputCls}" />
             </div>
             <div>
-              <label class="block text-[10px] uppercase tracking-wider text-gray-400 mb-1">Upload Foto (Maksimal 3 Foto, Maks. 1 MB per Foto)</label>
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Upload Foto (Maks. 3 foto, ≤ 1 MB per foto)</label>
               <input id="useFotos" type="file" accept="image/*" multiple onchange="validateAparUseFotos(this)" class="${inputCls}" />
-              <p id="useFotosHint" class="text-[11px] text-gray-400 mt-1">Belum ada foto dipilih.</p>
             </div>
-            <button type="submit" class="${btnCls}">Simpan Riwayat Penggunaan APAR</button>
+            <button id="btnSaveAparUse" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Riwayat Penggunaan APAR</button>
           </form>
           ${renderTable(['Tanggal', 'Kode APAR', 'Lokasi', 'Pengguna', 'Alasan / Kejadian', 'Foto'], STATE.aparUse.map(r => {
             const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
-              .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-gold underline mr-2">Foto ${i + 1}</a>`).join('');
-            return `<tr>
-              <td class="px-4 py-3">${esc(r.tanggal)}</td>
-              <td class="px-4 py-3 text-white font-semibold">${esc(r.kode_apar)}</td>
-              <td class="px-4 py-3">${esc(r.lokasi || '-')}</td>
-              <td class="px-4 py-3">${esc(r.pengguna || '-')}</td>
-              <td class="px-4 py-3">${esc(r.alasan || '-')}</td>
-              <td class="px-4 py-3 whitespace-nowrap">${links || '-'}</td>
-            </tr>`;
-          }).join(''))}`;
-
-      // -------------------- P3K --------------------
-      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Stock') {
-        const p3kOpts = STATE.masterP3k.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveP3kStock(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input id="p3kStkTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <div class="flex gap-1.5">
-                <select id="p3kStkNama" required class="${inputCls}">${p3kOpts || '<option value="">-- Tambah Barang --</option>'}</select>
-                <button type="button" onclick="editMasterP3k()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white" title="Edit Nama Barang"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="addMasterP3k()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white" title="Tambah Barang">+</button>
-              </div>
-              <input id="p3kStkQty" type="number" required placeholder="Jumlah (+/-)" class="${inputCls}" />
-              <input id="p3kStkKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
-            </div>
-            <button type="submit" class="${btnCls}">Simpan Stock P3K</button>
-          </form>
-          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'], STATE.p3kStock.map(r => `
-            <tr>
-              <td class="px-4 py-3">${esc(r.tanggal)}</td>
-              <td class="px-4 py-3 text-white">${esc(r.nama_barang)}</td>
-              <td class="px-4 py-3 font-semibold ${Number(r.jumlah) < 0 ? 'text-rose-400' : 'text-gold'}">${esc(r.jumlah)}</td>
-              <td class="px-4 py-3">${esc(r.keterangan || '-')}</td>
-            </tr>`).join(''))}`;
-
-      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Box') {
-        ws.innerHTML = `
-          <form onsubmit="return saveP3kBox(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="p3kBoxKode" type="text" required placeholder="Kode Box (misal: box01)" class="${inputCls}" />
-              <input id="p3kBoxLokasi" type="text" required placeholder="Lokasi Box (misal: office)" class="${inputCls}" />
-              <input id="p3kBoxKet" type="text" placeholder="Keterangan (misal: area lobby)" class="${inputCls}" />
-            </div>
-            <button type="submit" class="${btnCls}">Simpan Data Box P3K</button>
-          </form>
-          ${renderTable(['Kode Box', 'Lokasi', 'Keterangan', 'Aksi'], STATE.p3kBox.map(r => `
-            <tr>
-              <td class="px-4 py-3 text-gold font-semibold">${esc(r.kode_box)}</td>
-              <td class="px-4 py-3 text-white">${esc(r.lokasi || '-')}</td>
-              <td class="px-4 py-3">${esc(r.keterangan || '-')}</td>
-              <td class="px-4 py-3 whitespace-nowrap">
-                <button type="button" onclick="openP3kBoxModal('${esc(r.kode_box)}', '${esc(r.lokasi || '')}')"
-                  class="inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-goldHover text-obsidian font-semibold px-3 py-1.5 text-[11px] transition shadow">
-                  <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Isi Box
-                </button>
-              </td>
-            </tr>`).join(''))}`;
-
-      } else if (mod.key === 'p3k' && ACTIVE_SUB === 'P3K Use') {
-        const boxOpts = STATE.p3kBox.map(b => `<option value="${esc(b.kode_box)}">${esc(b.kode_box)} — ${esc(b.lokasi || '')}</option>`).join('');
-        const itemOpts = STATE.masterP3k.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-        ws.innerHTML = `
-          <form onsubmit="return saveP3kUse(event)" class="space-y-3 bg-black/25 p-4 rounded-2xl border border-white/10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="p3kUseTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
-              <select id="p3kUseBox" required class="${inputCls}">${boxOpts || '<option value="">-- Pilih Box --</option>'}</select>
-              <select id="p3kUseItem" required class="${inputCls}">${itemOpts || '<option value="">-- Pilih Barang --</option>'}</select>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="p3kUseQty" type="number" min="1" required placeholder="Jumlah" class="${inputCls}" />
-              <input id="p3kUsePengguna" type="text" required placeholder="Nama Pengguna" class="${inputCls}" />
-              <input id="p3kUseKet" type="text" placeholder="Keterangan / Alasan" class="${inputCls}" />
-            </div>
-            <button type="submit" class="${btnCls}">Simpan Riwayat Penggunaan P3K</button>
-          </form>
-          ${renderTable(['Tanggal', 'Kode Box', 'Nama Barang', 'Jumlah', 'Nama Pengguna', 'Keterangan'], STATE.p3kUse.map(r => `
-            <tr>
-              <td class="px-4 py-3">${esc(r.tanggal)}</td>
-              <td class="px-4 py-3 text-gold font-semibold">${esc(r.kode_box)}</td>
-              <td class="px-4 py-3 text-white">${esc(r.nama_barang)}</td>
-              <td class="px-4 py-3">${esc(r.jumlah)}</td>
-              <td class="px-4 py-3">${esc(r.nama_pengguna || '-')}</td>
-              <td class="px-4 py-3">${esc(r.keterangan || '-')}</td>
-            </tr>`).join(''))}`;
-
-      // -------------------- REMINDER --------------------
-      } else if (mod.key === 'reminder') {
-        const today = todayISO();
-        const soon = new Date(); soon.setDate(soon.getDate() + 30);
-        const soonISO = soon.toISOString().slice(0, 10);
-
-        const aparAlerts = STATE.aparCheck
-          .filter(r => r.tgl_expired && String(r.tgl_expired).slice(0, 10) <= soonISO)
-          .map(r => {
-            const exp = String(r.tgl_expired).slice(0, 10);
-            const expired = exp <= today;
-            return {
-              kategori: 'APAR Expired',
-              judul: `APAR ${r.kode_apar} (${r.lokasi || '-'})`,
-              tanggal_target: exp,
-              status: expired ? 'EXPIRED' : 'Segera Expired'
-            };
-          });
-
-        const allRem = [
-          ...aparAlerts,
-          ...STATE.reminders.map(r => ({
-            kategori: r.kategori || 'Umum',
-            judul: r.judul || '-',
-            tanggal_target: r.tanggal_target ? String(r.tanggal_target).slice(0, 10) : '-',
-            status: r.status || 'Aktif'
-          }))
-        ];
-
-        ws.innerHTML = renderTable(['Kategori', 'Judul Pengingat', 'Tanggal Target', 'Status'], allRem.map(r => `
-          <tr>
-            <td class="px-4 py-3 text-gold font-semibold">${esc(r.kategori)}</td>
-            <td class="px-4 py-3 text-white">${esc(r.judul)}</td>
-            <td class="px-4 py-3">${esc(r.tanggal_target)}</td>
-            <td class="px-4 py-3 font-semibold ${r.status === 'EXPIRED' ? 'text-rose-400' : 'text-amber-300'}">${esc(r.status)}</td>
-          </tr>`).join(''));
-
-      // -------------------- MODUL LAINNYA --------------------
-      } else {
-        ws.innerHTML = `
-          <div class="rounded-2xl border border-white/10 bg-black/25 p-8 text-center">
-            <h4 class="font-serif text-xl font-bold text-gold">${esc(mod.title)} — ${esc(ACTIVE_SUB)}</h4>
-            <p class="text-xs text-gray-300 mt-1">Terhubung ke backend /api (database hse-safety-db).</p>
-          </div>`;
+              .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
+            return [fmtDate(r.tanggal), esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.pengguna || '-'), esc(r.alasan || '-'), links || '-'];
+          }))}`;
       }
 
-      if (window.lucide) lucide.createIcons();
+      // ---------------------- P3K ----------------------
+      else if (mod.key === 'p3k' && tab === 'P3K Stock') {
+        const opts = STATE.masterP3k.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveP3kStock(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input id="p3kStTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <div class="flex gap-1.5">
+                <select id="p3kStNama" required class="${inputCls}">${opts || '<option value="">-- Tambah Barang --</option>'}</select>
+                <button type="button" onclick="editMasterP3k()" title="Edit Nama Barang" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs">✎</button>
+                <button type="button" onclick="addMasterP3k()" title="Tambah Barang" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
+              </div>
+              <input id="p3kStJml" type="number" placeholder="Jumlah" required class="${inputCls}" />
+              <input id="p3kStKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Stock P3K</button>
+          </form>
+          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'], STATE.p3kStock.map(r => [fmtDate(r.tanggal), esc(r.nama_barang), r.jumlah, esc(r.keterangan || '-')]))}`;
+      } else if (mod.key === 'p3k' && tab === 'P3K Box') {
+        body.innerHTML = `
+          <form onsubmit="return saveP3kBox(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="p3kBoxKode" type="text" placeholder="Kode Box (mis. box01)" required class="${inputCls}" />
+              <input id="p3kBoxLokasi" type="text" placeholder="Lokasi Box (mis. office)" required class="${inputCls}" />
+              <input id="p3kBoxKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Data Box P3K</button>
+          </form>
+          ${renderTable(['Kode Box', 'Lokasi', 'Keterangan', 'Aksi'], STATE.p3kBox.map(r => [
+            esc(r.kode_box), esc(r.lokasi), esc(r.keterangan || '-'),
+            `<button onclick="openP3kBoxModal('${esc(r.kode_box)}', '${esc(r.lokasi || '')}')" class="px-3 py-1.5 rounded-full text-xs btn-gold">Isi Box</button>`
+          ]))}`;
+      } else if (mod.key === 'p3k' && tab === 'P3K Use') {
+        const boxOpts = STATE.p3kBox.map(b => `<option value="${esc(b.kode_box)}">${esc(b.kode_box)} — ${esc(b.lokasi || '')}</option>`).join('');
+        const itemOpts = STATE.masterP3k.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveP3kUse(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="p3kUseTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <select id="p3kUseBox" required class="${inputCls}">${boxOpts}</select>
+              <select id="p3kUseItem" required class="${inputCls}">${itemOpts}</select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="p3kUseJml" type="number" min="1" value="1" required class="${inputCls}" />
+              <input id="p3kUsePengguna" type="text" placeholder="Nama Pengguna" required class="${inputCls}" />
+              <input id="p3kUseKet" type="text" placeholder="Keluhan / Keterangan" class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Riwayat Penggunaan P3K</button>
+          </form>
+          ${renderTable(['Tanggal', 'Kode Box', 'Barang', 'Jumlah', 'Nama Pengguna', 'Keterangan'], STATE.p3kUse.map(r => [
+            fmtDate(r.tanggal), esc(r.kode_box), esc(r.nama_barang), r.jumlah, esc(r.nama_pengguna || r.pengguna || '-'), esc(r.keterangan || '-')
+          ]))}`;
+      }
+
+      // ---------------------- REMINDER (Termasuk APAR Expired) ----------------------
+      else if (mod.key === 'reminder') {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const expRows = STATE.aparCheck.filter(r => r.tgl_expired).map(r => {
+          const dExp = new Date(String(r.tgl_expired).slice(0, 10) + 'T00:00:00');
+          const diffDays = Math.ceil((dExp - today) / (1000 * 60 * 60 * 24));
+          return { ...r, diffDays };
+        }).filter(r => r.diffDays <= 30).sort((a, b) => a.diffDays - b.diffDays);
+
+        const expHtml = renderTable(
+          ['Kode APAR', 'Lokasi', 'Area', 'Tanggal Expired', 'Status'],
+          expRows.map(r => [
+            esc(r.kode_apar), esc(r.lokasi || '-'), esc(r.area || '-'), fmtDate(r.tgl_expired),
+            r.diffDays <= 0
+              ? `<span class="px-2.5 py-1 rounded-full text-[10px] bg-red-500/20 text-red-300 border border-red-500/40">EXPIRED (${Math.abs(r.diffDays)} hari lalu)</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40">H-${r.diffDays}</span>`
+          ])
+        );
+        body.innerHTML = `
+          <h3 class="text-xs uppercase tracking-wider text-[#E0BD74] mb-3">Alert APAR Expired / Akan Expired (≤ 30 Hari)</h3>
+          ${expHtml}`;
+      }
+
+      // ---------------------- PLACEHOLDER MODUL LAIN ----------------------
+      else {
+        body.innerHTML = `
+          <div class="rounded-2xl border border-white/10 bg-black/25 p-10 text-center">
+            <p class="text-[#E0BD74] font-semibold">${esc(mod.title)} — ${esc(tab)}</p>
+            <p class="text-xs text-zinc-400 mt-1">Terhubung ke backend /api (database hse-safety-db).</p>
+          </div>`;
+      }
     }
 
-    // =========================================================================
-    // AKSI SIMPAN & MASTER DATA
-    // =========================================================================
+    // ========================================================================
+    // ACTIONS: APD, APAR, P3K
+    // ========================================================================
     async function addMasterApd() {
-      const nama = prompt('Nama Barang APD baru:');
-      if (!nama) return;
+      const nama = prompt('Masukkan nama barang APD baru:');
+      if (!nama || !nama.trim()) return;
       try {
         await apiFetch('/table/master_apd_items', { method: 'POST', body: JSON.stringify({ nama_barang: nama.trim() }) });
-        showToast('Barang APD ditambahkan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal: ' + err.message, true); }
+        toast('Master APD ditambahkan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
     }
 
     async function saveApdStock(e) {
@@ -870,15 +715,15 @@
         await apiFetch('/table/apd_stock', {
           method: 'POST',
           body: JSON.stringify({
-            tanggal: document.getElementById('apdStockTgl').value,
-            nama_barang: document.getElementById('apdStockNama').value,
-            jumlah: Number(document.getElementById('apdStockQty').value),
-            keterangan: document.getElementById('apdStockKet').value
+            tanggal: document.getElementById('apdStTgl').value,
+            nama_barang: document.getElementById('apdStNama').value,
+            jumlah: Number(document.getElementById('apdStJml').value),
+            keterangan: document.getElementById('apdStKet').value.trim()
           })
         });
-        showToast('Stock APD berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Stock APD disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
@@ -888,16 +733,46 @@
         await apiFetch('/table/apd_request', {
           method: 'POST',
           body: JSON.stringify({
-            tanggal: document.getElementById('apdReqTgl').value,
-            nama_barang: document.getElementById('apdReqNama').value,
-            jumlah: Number(document.getElementById('apdReqQty').value),
-            peminta: document.getElementById('apdReqPeminta').value
+            tanggal: document.getElementById('apdRqTgl').value,
+            nama_pemohon: document.getElementById('apdRqNama').value.trim(),
+            nama_barang: document.getElementById('apdRqBarang').value,
+            jumlah: Number(document.getElementById('apdRqJml').value)
           })
         });
-        showToast('Request APD berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Request APD disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
+    }
+
+    async function addMasterLokasi() {
+      const nama = prompt('Masukkan nama lokasi APAR baru:');
+      if (!nama || !nama.trim()) return;
+      try {
+        await apiFetch('/table/master_lokasi_apar', {
+          method: 'POST',
+          body: JSON.stringify({ kode_lokasi: String(Date.now()).slice(-4), nama_lokasi: nama.trim() })
+        });
+        toast('Lokasi baru ditambahkan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+    }
+
+    async function editMasterLokasi() {
+      const sel = document.getElementById('instLokasi');
+      const kode = sel?.value;
+      const item = STATE.lokasiApar.find(l => String(l.kode_lokasi) === String(kode));
+      if (!item) return toast('Pilih lokasi terlebih dahulu.', 'error');
+      const baru = prompt('Edit nama lokasi:', item.nama_lokasi);
+      if (!baru || !baru.trim()) return;
+      try {
+        await apiFetch(`/table/master_lokasi_apar/${item.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ nama_lokasi: baru.trim() })
+        });
+        toast('Lokasi diperbarui.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
     }
 
     async function saveAparStock(e) {
@@ -906,38 +781,16 @@
         await apiFetch('/table/apar_stock', {
           method: 'POST',
           body: JSON.stringify({
-            kode_apar: document.getElementById('aparStkKode').value.trim(),
-            jenis: document.getElementById('aparStkJenis').value.trim(),
-            keterangan: document.getElementById('aparStkKet').value.trim()
+            kode_apar: document.getElementById('aparKode').value.trim(),
+            jenis: document.getElementById('aparJenis').value.trim(),
+            kapasitas: document.getElementById('aparKapasitas').value.trim(),
+            keterangan: document.getElementById('aparKet').value.trim()
           })
         });
-        showToast('Stock APAR berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Stock APAR disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
-    }
-
-    async function addLokasiApar() {
-      const nama = prompt('Nama Lokasi APAR baru:');
-      if (!nama) return;
-      try {
-        await apiFetch('/table/master_lokasi_apar', { method: 'POST', body: JSON.stringify({ nama_lokasi: nama.trim() }) });
-        showToast('Lokasi APAR ditambahkan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal: ' + err.message, true); }
-    }
-
-    async function editLokasiApar() {
-      const kode = document.getElementById('instLokasi')?.value;
-      const item = STATE.lokasiApar.find(l => String(l.kode_lokasi) === String(kode));
-      if (!item) return showToast('Pilih lokasi terlebih dahulu.');
-      const baru = prompt('Ubah nama lokasi:', item.nama_lokasi);
-      if (!baru || !baru.trim()) return;
-      try {
-        await apiFetch(`/table/master_lokasi_apar/${item.id}`, { method: 'PUT', body: JSON.stringify({ nama_lokasi: baru.trim() }) });
-        showToast('Lokasi berhasil diperbarui.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal: ' + err.message, true); }
     }
 
     async function saveAparInstalled(e) {
@@ -952,9 +805,9 @@
             update_by: CURRENT_USER?.username || 'admin'
           })
         });
-        showToast('Data APAR Terpasang berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Data APAR Terpasang disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
@@ -968,47 +821,41 @@
             kode_apar: document.getElementById('chkKode').value,
             lokasi: document.getElementById('chkLokasi').value,
             tekanan: document.getElementById('chkTekanan').value,
-            segel: document.getElementById('chkSegel').value,
-            kondisi: document.getElementById('chkKondisi').value,
+            bracket: document.getElementById('chkBracket').value,
+            area: document.getElementById('chkArea').value.trim(),
             tgl_expired: document.getElementById('chkExpired').value || null,
             catatan: document.getElementById('chkCatatan').value.trim(),
             inspector: CURRENT_USER?.username || 'admin'
           })
         });
-        showToast('Hasil inspeksi APAR berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Hasil inspeksi APAR disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
     function validateAparUseFotos(input) {
-      const hint = document.getElementById('useFotosHint');
       const files = Array.from(input.files || []);
       if (files.length > 3) {
+        toast('Maksimal 3 foto yang diizinkan.', 'error');
         input.value = '';
-        hint.textContent = 'Maksimal hanya 3 foto yang diizinkan.';
-        hint.className = 'text-[11px] text-rose-400 mt-1';
-        showToast('Maksimal 3 foto!', true);
         return;
       }
       for (const f of files) {
         if (f.size > 1024 * 1024) {
+          toast(`File "${f.name}" melebihi 1 MB.`, 'error');
           input.value = '';
-          hint.textContent = `File "${f.name}" melebihi 1 MB.`;
-          hint.className = 'text-[11px] text-rose-400 mt-1';
-          showToast('Ukuran setiap foto tidak boleh lebih dari 1 MB!', true);
           return;
         }
       }
-      hint.textContent = files.length ? `${files.length} foto siap diunggah.` : 'Belum ada foto dipilih.';
-      hint.className = 'text-[11px] text-emerald-400 mt-1';
     }
 
     async function saveAparUse(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSaveAparUse');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        const fileInput = document.getElementById('useFotos');
-        const files = Array.from(fileInput?.files || []).slice(0, 3);
+        const files = Array.from(document.getElementById('useFotos').files || []).slice(0, 3);
         const urls = ['', '', ''];
         for (let i = 0; i < files.length; i++) {
           const base64 = await fileToBase64(files[i]);
@@ -1022,7 +869,7 @@
               base64
             })
           });
-          urls[i] = up.directUrl || up.viewUrl || '';
+          urls[i] = up.viewUrl || up.directUrl || '';
         }
         await apiFetch('/table/apar_use', {
           method: 'POST',
@@ -1032,38 +879,41 @@
             lokasi: document.getElementById('useLokasi').value,
             pengguna: document.getElementById('usePengguna').value.trim(),
             alasan: document.getElementById('useAlasan').value.trim(),
-            foto_1: urls[0] || null,
-            foto_2: urls[1] || null,
-            foto_3: urls[2] || null
+            foto_1: urls[0], foto_2: urls[1], foto_3: urls[2]
           })
         });
-        showToast('Riwayat penggunaan APAR berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Riwayat penggunaan APAR disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Simpan Riwayat Penggunaan APAR'; }
       return false;
     }
 
     async function addMasterP3k() {
-      const nama = prompt('Nama Barang P3K baru:');
-      if (!nama) return;
+      const nama = prompt('Masukkan nama barang P3K baru:');
+      if (!nama || !nama.trim()) return;
       try {
         await apiFetch('/table/master_p3k_items', { method: 'POST', body: JSON.stringify({ nama_barang: nama.trim() }) });
-        showToast('Barang P3K ditambahkan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal: ' + err.message, true); }
+        toast('Master P3K ditambahkan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
     }
 
     async function editMasterP3k() {
-      const current = document.getElementById('p3kStkNama')?.value;
-      const item = STATE.masterP3kRaw.find(x => x.nama_barang === current);
-      if (!item) return showToast('Pilih barang P3K terlebih dahulu.');
-      const baru = prompt('Ubah nama barang P3K:', item.nama_barang);
+      const sel = document.getElementById('p3kStNama');
+      const namaLama = sel?.value;
+      const item = STATE.masterP3kRaw.find(x => x.nama_barang === namaLama);
+      if (!item) return toast('Pilih barang P3K terlebih dahulu.', 'error');
+      const baru = prompt('Edit nama barang P3K:', namaLama);
       if (!baru || !baru.trim()) return;
       try {
-        await apiFetch(`/table/master_p3k_items/${item.id}`, { method: 'PUT', body: JSON.stringify({ nama_barang: baru.trim() }) });
-        showToast('Nama barang P3K berhasil diperbarui.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal: ' + err.message, true); }
+        await apiFetch(`/table/master_p3k_items/${item.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ nama_barang: baru.trim() })
+        });
+        toast('Nama barang P3K diperbarui.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal: ' + err.message, 'error'); }
     }
 
     async function saveP3kStock(e) {
@@ -1072,15 +922,15 @@
         await apiFetch('/table/p3k_stock', {
           method: 'POST',
           body: JSON.stringify({
-            tanggal: document.getElementById('p3kStkTgl').value,
-            nama_barang: document.getElementById('p3kStkNama').value,
-            jumlah: Number(document.getElementById('p3kStkQty').value),
-            keterangan: document.getElementById('p3kStkKet').value.trim()
+            tanggal: document.getElementById('p3kStTgl').value,
+            nama_barang: document.getElementById('p3kStNama').value,
+            jumlah: Number(document.getElementById('p3kStJml').value),
+            keterangan: document.getElementById('p3kStKet').value.trim()
           })
         });
-        showToast('Stock P3K berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Stock P3K disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
@@ -1095,9 +945,9 @@
             keterangan: document.getElementById('p3kBoxKet').value.trim()
           })
         });
-        showToast('Data Box P3K berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Data Box P3K disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
@@ -1110,126 +960,114 @@
             tanggal: document.getElementById('p3kUseTgl').value,
             kode_box: document.getElementById('p3kUseBox').value,
             nama_barang: document.getElementById('p3kUseItem').value,
-            jumlah: Number(document.getElementById('p3kUseQty').value),
+            jumlah: Number(document.getElementById('p3kUseJml').value),
             nama_pengguna: document.getElementById('p3kUsePengguna').value.trim(),
             keterangan: document.getElementById('p3kUseKet').value.trim()
           })
         });
-        showToast('Riwayat penggunaan P3K berhasil disimpan.');
-        await loadFromDatabase();
-      } catch (err) { showToast('Gagal menyimpan: ' + err.message, true); }
+        toast('Riwayat penggunaan P3K disimpan.', 'success');
+        await refreshData();
+      } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
       return false;
     }
 
-    // =========================================================================
-    // MODAL ISI BOX P3K & PENGURANGAN STOK (ANTI-MINUS)
-    // =========================================================================
-    function openP3kBoxModal(kodeBox, lokasiBox) {
-      document.getElementById('p3kBoxModalKode').value = kodeBox;
-      document.getElementById('p3kBoxModalSub').textContent = `${kodeBox}${lokasiBox ? ' — ' + lokasiBox : ''}`;
-
-      const select = document.getElementById('p3kBoxModalItem');
+    // ========================================================================
+    // MODAL ISI BOX P3K (Pengurangan Stok Anti-Minus)
+    // ========================================================================
+    function openP3kBoxModal(kodeBox, lokasi) {
+      CURRENT_BOX_KODE = kodeBox;
+      document.getElementById('p3kBoxModalSub').textContent = `${kodeBox} — ${lokasi}`;
       const stockMap = getP3kStockMap();
-      const allNames = Array.from(new Set([...STATE.masterP3k, ...Object.keys(stockMap)])).filter(Boolean).sort();
-
-      select.innerHTML = '<option value="">-- Pilih Barang P3K --</option>' + allNames.map(nama => {
-        const sisa = Math.max(0, Number(stockMap[nama] || 0));
-        return `<option value="${esc(nama)}">${esc(nama)} (Stok: ${sisa})</option>`;
-      }).join('');
-
-      document.getElementById('p3kBoxModalQty').value = '';
-      updateP3kBoxStockHint();
-      renderP3kBoxModalList(kodeBox);
-
+      document.getElementById('boxItemSelect').innerHTML = Object.keys(stockMap).map(n =>
+        `<option value="${esc(n)}">${esc(n)} (Stok: ${stockMap[n]})</option>`
+      ).join('');
+      updateBoxItemStockHint();
+      renderP3kBoxItemsList();
       document.getElementById('p3kBoxModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
     }
 
     function closeP3kBoxModal() {
       document.getElementById('p3kBoxModal').classList.add('hidden');
     }
 
-    function updateP3kBoxStockHint() {
-      const nama = document.getElementById('p3kBoxModalItem').value;
-      const hint = document.getElementById('p3kBoxStockHint');
-      if (!nama) {
-        hint.textContent = 'Sisa stok tersedia: -';
-        hint.className = 'text-[11px] text-gold mt-1';
-        return;
-      }
-      const sisa = Number(getP3kStockMap()[nama] || 0);
-      if (sisa <= 0) {
-        hint.textContent = '⚠ Stok tidak tersedia (0)';
-        hint.className = 'text-[11px] text-rose-400 font-semibold mt-1';
+    function updateBoxItemStockHint() {
+      const nama = document.getElementById('boxItemSelect').value;
+      const stok = getP3kStockMap()[nama] || 0;
+      const hint = document.getElementById('boxItemStockHint');
+      if (stok <= 0) {
+        hint.textContent = 'Stok tidak tersedia (0)';
+        hint.className = 'text-xs mt-1 text-red-400 font-medium';
       } else {
-        hint.textContent = `Sisa stok tersedia: ${sisa}`;
-        hint.className = 'text-[11px] text-emerald-400 mt-1';
+        hint.textContent = `Sisa stok tersedia: ${stok}`;
+        hint.className = 'text-xs mt-1 text-emerald-400';
       }
     }
 
-    function renderP3kBoxModalList(kodeBox) {
-      const wrap = document.getElementById('p3kBoxModalList');
-      const items = (STATE.p3kBoxItems || []).filter(r => String(r.kode_box) === String(kodeBox));
-      wrap.innerHTML = renderTable(['Nama Barang', 'Jumlah'], items.map(it => `
-        <tr><td class="px-3 py-2.5 text-white">${esc(it.nama_barang)}</td><td class="px-3 py-2.5 text-gold font-semibold">${esc(it.jumlah)}</td></tr>
-      `).join(''));
+    function renderP3kBoxItemsList() {
+      const items = STATE.p3kBoxItems.filter(x => String(x.kode_box) === String(CURRENT_BOX_KODE));
+      document.getElementById('p3kBoxItemsList').innerHTML = renderTable(
+        ['Nama Barang', 'Jumlah'],
+        items.map(x => [esc(x.nama_barang), x.jumlah])
+      );
     }
 
     async function saveP3kBoxItem(e) {
       e.preventDefault();
-      const btn = e.target.querySelector('button[type="submit"]');
-      const origText = btn ? btn.textContent : '';
-      const kodeBox = document.getElementById('p3kBoxModalKode').value;
-      const namaBarang = document.getElementById('p3kBoxModalItem').value;
-      const qty = Number(document.getElementById('p3kBoxModalQty').value || 0);
+      const nama = document.getElementById('boxItemSelect').value;
+      const qty = Number(document.getElementById('boxItemQty').value);
+      const stok = getP3kStockMap()[nama] || 0;
 
-      if (!namaBarang) return showToast('Pilih barang P3K terlebih dahulu.', true), false;
-      if (qty <= 0) return showToast('Jumlah harus lebih dari 0.', true), false;
+      if (stok <= 0) {
+        toast('Peringatan: Stok tidak tersedia (0).', 'error');
+        return false;
+      }
+      if (qty <= 0 || qty > stok) {
+        toast(`Peringatan: Jumlah melebihi stok tersedia (${stok}).`, 'error');
+        return false;
+      }
 
-      const sisaStok = Number(getP3kStockMap()[namaBarang] || 0);
-      if (sisaStok <= 0) return showToast('Stok tidak tersedia!', true), false;
-      if (qty > sisaStok) return showToast(`Stok tidak mencukupi! Sisa stok ${namaBarang}: ${sisaStok}`, true), false;
-
+      const btn = document.getElementById('btnSaveBoxItem');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
         await apiFetch('/table/p3k_box_items', {
           method: 'POST',
-          body: JSON.stringify({ kode_box: kodeBox, nama_barang: namaBarang, jumlah: qty })
+          body: JSON.stringify({ kode_box: CURRENT_BOX_KODE, nama_barang: nama, jumlah: qty })
         });
         await apiFetch('/table/p3k_stock', {
           method: 'POST',
           body: JSON.stringify({
             tanggal: todayISO(),
-            nama_barang: namaBarang,
+            nama_barang: nama,
             jumlah: -qty,
-            keterangan: `Isi Box P3K: ${kodeBox}`
+            keterangan: `Isi Box P3K: ${CURRENT_BOX_KODE}`
           })
         });
-        showToast(`Berhasil memasukkan ${qty} ${namaBarang} ke Box ${kodeBox}.`);
-        await loadFromDatabase();
-        const lok = (STATE.p3kBox.find(b => String(b.kode_box) === String(kodeBox)) || {}).lokasi || '';
-        openP3kBoxModal(kodeBox, lok);
+        toast('Barang ditambahkan ke box & stok P3K dikurangi.', 'success');
+        await refreshData();
+        openP3kBoxModal(CURRENT_BOX_KODE, document.getElementById('p3kBoxModalSub').textContent.split(' — ')[1] || '');
       } catch (err) {
-        showToast('Gagal menyimpan isi box: ' + err.message, true);
+        toast('Gagal menyimpan isi box: ' + err.message, 'error');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        btn.disabled = false; btn.textContent = 'Masukkan ke Box & Kurangi Stok';
       }
       return false;
     }
 
-    // =========================================================================
-    // INISIALISASI AWAL
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    // INIT
+    window.onload = function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
       const saved = localStorage.getItem('hse_user');
       if (saved) {
         try {
           CURRENT_USER = JSON.parse(saved);
           enterApp();
-        } catch { localStorage.removeItem('hse_user'); }
+        } catch {
+          localStorage.removeItem('hse_user');
+        }
       }
-      if (window.lucide) lucide.createIcons();
-    });
+    };
   </script>
 </body>
 </html>
