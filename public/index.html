@@ -170,7 +170,7 @@
     // KONFIGURASI BACKEND CLOUDFLARE
     // ========================================================================
     const API_URL = '/api';
-    const API_KEY = 'Hafidzalafth2026';
+    const API_KEY = 'Hafidzalfath2026';
 
     let CURRENT_USER = null;
     let ACTIVE_MODULE_IDX = 1; // Default APAR di tengah
@@ -467,6 +467,62 @@
       }
       return opts.join('');
     }
+
+    // ========================================================================
+    // RENDER WORKSPACE
+    // ========================================================================
+    function renderWorkspace() {
+      const mod = MODULES[ACTIVE_MODULE_IDX];
+      if (!ACTIVE_SUBTAB[mod.key]) ACTIVE_SUBTAB[mod.key] = mod.tabs[0];
+      const tab = ACTIVE_SUBTAB[mod.key];
+
+      document.getElementById('wsTitle').textContent = mod.title;
+      document.getElementById('wsSubtitle').textContent = mod.subtitle;
+
+      document.getElementById('wsTabs').innerHTML = mod.tabs.map(t => {
+        const active = t === tab;
+        return `<button onclick="ACTIVE_SUBTAB['${mod.key}']='${t}'; renderWorkspace();"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition ${active ? 'btn-gold' : 'bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300'}">${t}</button>`;
+      }).join('');
+
+      const body = document.getElementById('wsBody');
+
+      // ---------------------- APD ----------------------
+      if (mod.key === 'apd' && tab === 'APD Stock') {
+        const opts = STATE.masterApd.map(m => `<option value="${esc(m.nama_barang)}">${esc(m.nama_barang)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveApdStock(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input id="apdStTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <div class="flex gap-1.5">
+                <select id="apdStNama" required class="${inputCls}">${opts || '<option value="">-- Tambah Barang --</option>'}</select>
+                <button type="button" onclick="addMasterApd()" title="Tambah Master APD" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white">+</button>
+              </div>
+              <input id="apdStJml" type="number" placeholder="Jumlah" required class="${inputCls}" />
+              <input id="apdStKet" type="text" placeholder="Keterangan (opsional)" class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Stock APD</button>
+          </form>
+          ${renderTable(['Tanggal', 'Nama Barang', 'Jumlah', 'Keterangan'], STATE.apdStock.map(r => [fmtDate(r.tanggal), esc(r.nama_barang), r.jumlah, esc(r.keterangan || '-')]))}`;
+      } else if (mod.key === 'apd' && tab === 'APD Request') {
+        const opts = STATE.masterApd.map(m => `<option value="${esc(m.nama_barang)}">${esc(m.nama_barang)}</option>`).join('');
+        body.innerHTML = `
+          <form onsubmit="return saveApdReq(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input id="apdRqTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <input id="apdRqNama" type="text" placeholder="Nama Pemohon" required class="${inputCls}" />
+              <select id="apdRqBarang" required class="${inputCls}">${opts}</select>
+              <input id="apdRqJml" type="number" min="1" value="1" required class="${inputCls}" />
+            </div>
+            <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Request APD</button>
+          </form>
+          ${renderTable(['Tanggal', 'Pemohon', 'Barang', 'Jumlah'], STATE.apdRequest.map(r => [fmtDate(r.tanggal), esc(r.nama_pemohon), esc(r.nama_barang), r.jumlah]))}`;
+      } else if (mod.key === 'apd' && tab === 'Report APD') {
+        const stokMap = {};
+        STATE.apdStock.forEach(r => { stokMap[r.nama_barang] = (stokMap[r.nama_barang] || 0) + Number(r.jumlah || 0); });
+        STATE.apdRequest.forEach(r => { stokMap[r.nama_barang] = (stokMap[r.nama_barang] || 0) - Number(r.jumlah || 0); });
+        body.innerHTML = renderTable(['Nama Barang APD', 'Sisa Stok'], Object.keys(stokMap).map(k => [esc(k), stokMap[k]]));
+      }
 
       // ---------------------- APAR ----------------------
       else if (mod.key === 'apar' && tab === 'APAR Stock') {
