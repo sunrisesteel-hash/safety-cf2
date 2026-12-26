@@ -28,8 +28,37 @@ function getCorsHeaders(request, env) {
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, x-api-key, Authorization'
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Credentials': 'true'
   };
+}
+
+function getCookie(request, name) {
+  const cookieHeader = request.headers.get('Cookie') || '';
+  const parts = cookieHeader.split(';');
+  for (const p of parts) {
+    const [k, ...v] = p.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return '';
+}
+
+async function createSessionToken(username, env) {
+  const secret = env.APP_API_KEY || env.GAS_SECRET || 'hse-fallback-secret';
+  const payload = `${username}.${Date.now() + 1000 * 60 * 60 * 24 * 7}`; // Berlaku 7 hari
+  const sig = await sha256(`${payload}.${secret}`);
+  return `${payload}.${sig}`;
+}
+
+async function verifySessionToken(token, env) {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [username, expStr, sig] = parts;
+  if (Date.now() > Number(expStr)) return null;
+  const secret = env.APP_API_KEY || env.GAS_SECRET || 'hse-fallback-secret';
+  const expected = await sha256(`${username}.${expStr}.${secret}`);
+  return sig === expected ? username : null;
 }
 
 function jsonResponse(data, status = 200, corsHeaders = {}) {
@@ -110,15 +139,7 @@ export default {
         }, 200, corsHeaders);
       }
 
-      // 2. VALIDASI API KEY UNTUK SEMUA ENDPOINT /api/*
-      if (path.startsWith('/api/')) {
-        const apiKey = request.headers.get('x-api-key');
-        if (!env.APP_API_KEY || apiKey !== env.APP_API_KEY) {
-          return jsonResponse({ success: false, error: 'Invalid API Key' }, 401, corsHeaders);
-        }
-      }
-
-      // 3. AUTH LOGIN
+      // 2. AUTH LOGIN (Membuat HttpOnly Cookie, tanpa API_KEY di browser)
       if (path === '/api/auth/login' && method === 'POST') {
         const { username, password } = await request.json();
         const rows = await db.execute(
@@ -130,12 +151,31 @@ export default {
           return jsonResponse({ success: false, error: 'Username atau password salah.' }, 401, corsHeaders);
         }
         const u = rows[0];
-        const token = await sha256(`${u.username}:${Date.now()}:${env.APP_API_KEY}`);
+        const token = await createSessionToken(u.username, env);
         return jsonResponse({
           success: true,
-          user: { id: u.id, username: u.username, full_name: u.full_name, email: u.email, role: u.role },
-          token
-        }, 200, corsHeaders);
+          user: { id: u.id, username: u.username, full_name: u.full_name, email: u.email, role: u.role }
+        }, 200, {
+          ...corsHeaders,
+          'Set-Cookie': `hse_session=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`
+        });
+      }
+
+      // 2b. AUTH LOGOUT (Hapus HttpOnly Cookie)
+      if (path === '/api/auth/logout' && method === 'POST') {
+        return jsonResponse({ success: true }, 200, {
+          ...corsHeaders,
+          'Set-Cookie': 'hse_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
+        });
+      }
+
+      // 3. VALIDASI SESI COOKIE UNTUK SEMUA ENDPOINT /api/* LAINNYA
+      if (path.startsWith('/api/')) {
+        const sessionToken = getCookie(request, 'hse_session');
+        const validUser = await verifySessionToken(sessionToken, env);
+        if (!validUser) {
+          return jsonResponse({ success: false, error: 'Sesi tidak valid atau sudah berakhir. Silakan login kembali.' }, 401, corsHeaders);
+        }
       }
 
       // 4. PROXY GOOGLE DRIVE (UPLOAD, DELETE, SEND EMAIL)
