@@ -780,8 +780,11 @@
       else if (mod.key === 'accident') {
         body.innerHTML = `
           <form onsubmit="return saveAccident(event)" class="bg-black/30 rounded-2xl p-4 border border-white/10 mb-5 space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
               <input id="accTgl" type="date" value="${todayISO()}" required class="${inputCls}" />
+              <select id="accWaktu" required class="${inputCls}">
+                ${buildTimeOptions('08:00')}
+              </select>
               <input id="accLokasi" type="text" placeholder="Lokasi Kejadian" required class="${inputCls}" />
               <select id="accKategori" class="${inputCls}">
                 <option value="Near Miss">Kategori: Near Miss</option>
@@ -797,10 +800,10 @@
             </div>
             <button id="btnSaveAccident" type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">Simpan Laporan Insiden</button>
           </form>
-          ${renderTable(['Tanggal', 'Lokasi', 'Kategori', 'Kronologi', 'Foto'], STATE.accident.map(r => {
+          ${renderTable(['Tanggal', 'Waktu', 'Lokasi', 'Kategori', 'Kronologi', 'Foto'], STATE.accident.map(r => {
             const links = [r.foto_1, r.foto_2, r.foto_3].filter(Boolean)
               .map((u, i) => `<a href="${esc(u)}" target="_blank" class="text-[#E0BD74] underline mr-2">Foto ${i + 1}</a>`).join('');
-            return [fmtDate(r.tanggal), esc(r.lokasi || '-'), esc(r.kategori || '-'), esc(r.kronologi || '-'), links || '-'];
+            return [fmtDate(r.tanggal), esc(r.waktu || '-'), esc(r.lokasi || '-'), esc(r.kategori || '-'), esc(r.kronologi || '-'), links || '-'];
           }))}`;
       }
 
@@ -1174,6 +1177,7 @@
           method: 'POST',
           body: JSON.stringify({
             tanggal: document.getElementById('accTgl').value,
+            waktu: document.getElementById('accWaktu').value,
             lokasi: document.getElementById('accLokasi').value.trim(),
             kategori: document.getElementById('accKategori').value,
             kronologi: document.getElementById('accKronologi').value.trim(),
